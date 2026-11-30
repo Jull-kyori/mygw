@@ -133,13 +133,14 @@
 }
 .portfolio-shell .profile-photo-wrap::before,
 .portfolio-shell .profile-photo-wrap::after { display: none !important; }
-.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; }
+.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; }
 .portfolio-shell .scroll-cue { right: max(24px, calc((100vw - 1180px) / 2)); bottom: 24px; left: auto; color: #111; }
 .portfolio-shell .scroll-cue svg { color: #111; }
 @keyframes editorial-marquee { to { transform: translate(-50%, -50%); } }
 
 /* About is a full-bleed dark interlude. */
 .portfolio-shell .about-section {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
@@ -152,8 +153,9 @@
   color: #f7f7f7;
 }
 .portfolio-shell .about-section > .section-heading { display: none; }
+.portfolio-shell .editorial-section-index { position: absolute; top: 36px; right: max(24px, calc((100vw - 1180px) / 2)); color: #777; font-size: 10px; letter-spacing: .12em; }
 .portfolio-shell .about-section::before {
-  content: "/ ABOUT";
+  content: "/ABOUT";
   grid-column: 1;
   grid-row: 1;
   align-self: end;
@@ -178,19 +180,6 @@
 .portfolio-shell .about-core p::before { content: "“"; }
 .portfolio-shell .about-core p::after { content: "”"; }
 .portfolio-shell .about-core::after { content: "SAAT INI  /  INFORMATIKA UMPO · WEB, AI & IOT"; display: block; margin-top: 28px; color: #888; font-size: 9px; font-weight: 650; letter-spacing: .12em; }
-.portfolio-shell[data-theme="terang"] .about-section,
-.portfolio-shell[data-theme="terang"] .process-section { background: #f0f0f0 !important; color: #111; }
-.portfolio-shell[data-theme="terang"] .about-section::before { color: #111; }
-.portfolio-shell[data-theme="terang"] .about-section::after { color: #aaa; }
-.portfolio-shell[data-theme="terang"] .about-core p,
-.portfolio-shell[data-theme="terang"] .process-intro p,
-.portfolio-shell[data-theme="terang"] .process-panel p { color: #555; }
-.portfolio-shell[data-theme="terang"] .process-steps button { color: #888; border-color: #ccc; }
-.portfolio-shell[data-theme="terang"] .process-steps button.is-active { color: #111; }
-.portfolio-shell[data-theme="terang"] .process-tags span { color: #333; border-color: #bbb; }
-.portfolio-shell[data-theme="terang"] .process-visual { background: #e2e2e2; }
-.portfolio-shell[data-theme="terang"] .visual-window { border-color: #aaa; }
-.portfolio-shell[data-theme="terang"] .visual-line { background: #aaa; }
 
 /* Moving divider and selected work carousel. */
 .portfolio-shell .portfolio-ticker {
@@ -285,6 +274,7 @@
   .portfolio-shell .hero::before { font-size: clamp(68px, 17vw, 112px); }
   .portfolio-shell .scroll-cue { right: 20px; bottom: 18px; }
   .portfolio-shell .about-section { grid-template-columns: 1fr; min-height: 570px; row-gap: 32px; padding: 90px 24px; }
+  .portfolio-shell .editorial-section-index { top: 24px; right: 24px; }
   .portfolio-shell .about-section::before { grid-column: 1; grid-row: 1; font-size: clamp(68px, 15vw, 96px); }
   .portfolio-shell .about-section::after { display: none; }
   .portfolio-shell .about-hud { grid-column: 1; grid-row: 2; }
