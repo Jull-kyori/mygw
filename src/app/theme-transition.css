@@ -485,3 +485,103 @@
   .portfolio-shell .hero-orb { width: 88vw; height: 560px; }
   .portfolio-shell .hero-copy { bottom: 30px; }
 }
+
+/* Remove the decorative blue circular lines at the page edges. */
+.portfolio-shell .bg-ornaments,
+.portfolio-shell .ornament-ring {
+  display: none !important;
+}
+
+/* Slide 02 / About: editorial black-and-white layout inspired by the reference. */
+.portfolio-shell .about-section {
+  min-height: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: center;
+  column-gap: clamp(38px, 8vw, 120px);
+  padding-top: 150px;
+  padding-bottom: 110px;
+}
+.portfolio-shell .about-section > .section-heading {
+  display: none;
+}
+.portfolio-shell .about-section::before {
+  content: "ABOUT";
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  color: var(--local-fg);
+  font: 900 clamp(72px, 11vw, 170px)/.78 var(--font-display);
+  letter-spacing: -8px;
+}
+.portfolio-shell .about-section::after {
+  content: "↗";
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 30px;
+  color: var(--local-muted);
+  font: 400 clamp(72px, 9vw, 132px)/.7 Arial, sans-serif;
+}
+.portfolio-shell .about-hud {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: block;
+}
+.portfolio-shell .about-hud > div:first-child {
+  display: block;
+}
+.portfolio-shell .about-core {
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.portfolio-shell .about-core .hud-header,
+.portfolio-shell .about-core h3,
+.portfolio-shell .about-core .about-telemetry,
+.portfolio-shell .about-core .about-core-foot,
+.portfolio-shell .about-focus-hud {
+  display: none !important;
+}
+.portfolio-shell .about-core p {
+  max-width: 470px;
+  margin: 0;
+  color: var(--local-fg);
+  font-size: clamp(14px, 1.55vw, 18px);
+  line-height: 1.65;
+}
+.portfolio-shell .about-core p::before {
+  content: "\201C";
+}
+.portfolio-shell .about-core p::after {
+  content: "\201D";
+}
+.portfolio-shell .about-section,
+.portfolio-shell .about-section * {
+  border-color: var(--local-border) !important;
+}
+.portfolio-shell {
+  filter: grayscale(1);
+}
+@media (max-width: 640px) {
+  .portfolio-shell .about-section {
+    min-height: 660px;
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 34px;
+    padding-top: 100px;
+    padding-bottom: 90px;
+  }
+  .portfolio-shell .about-section::before,
+  .portfolio-shell .about-section::after,
+  .portfolio-shell .about-hud {
+    grid-column: 1;
+  }
+  .portfolio-shell .about-section::before { grid-row: 1; font-size: 78px; }
+  .portfolio-shell .about-section::after { grid-row: 2; margin-top: 0; font-size: 72px; }
+  .portfolio-shell .about-hud { grid-row: 3; }
+  .portfolio-shell .about-core p { font-size: 14px; }
+}
