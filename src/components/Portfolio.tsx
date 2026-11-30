@@ -491,8 +491,6 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
         aria-hidden="true"
       />
     )}
-    <div className="cursor-glow" aria-hidden="true" />
-    <CustomCursor reduced={Boolean(reduceMotion)} />
     <StarField reduced={Boolean(reduceMotion)} />
     <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark">F<span>.</span></span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}>{active === label && <motion.i layoutId="nav-active" className="nav-active" />}<span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><button className="icon-button theme-toggle" onClick={(e) => toggleTheme(e)} aria-label={`Aktifkan mode ${theme === 'gelap' ? 'terang' : 'gelap'}`}>{theme === 'gelap' ? <Sun size={17} /> : <Moon size={17} />}</button><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></header>
 
