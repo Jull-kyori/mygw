@@ -23,7 +23,7 @@
 
 ### Ruang digital untuk ide, teknologi, dan eksperimen.
 
-Portofolio pribadi bertema **liquid glass** yang menampilkan perjalanan, keahlian, dan proyek GitHub Faza Ilmal Mughni.
+Portofolio pribadi dengan layout editorial hitam-putih yang menampilkan perjalanan, keahlian, dan proyek GitHub Faza Ilmal Mughni.
 
 ![Next.js](https://img.shields.io/badge/Next.js-14-111827?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
@@ -42,8 +42,10 @@ Situs satu halaman yang merangkum profil Faza sebagai mahasiswa Informatika seme
 
 ### Sorotan
 
-- Antarmuka kaca transparan dengan tema gelap dan terang.
-- Animasi halus, responsif, dan mengikuti preferensi pengurangan gerak perangkat.
+- Tampilan editorial monokrom dengan navbar sticky dan layout responsif.
+- Bagian About dapat digeser melalui halaman About, Education, dan Experience.
+- Judul About memiliki animasi geser dan efek ketik; kontrol panah dan navigasi halaman juga tersedia.
+- Animasi mengikuti preferensi pengurangan gerak perangkat.
 - Daftar repository GitHub yang diperbarui otomatis dan di-cache selama satu jam.
 - Pencarian, filter bahasa/topik, serta detail proyek dengan README dan statistik bahasa.
 - Tata letak responsif, metadata SEO, sitemap, dan robots.
@@ -82,6 +84,8 @@ Buka [http://localhost:3000](http://localhost:3000) di peramban.
 | `npm run build` | Memeriksa dan membuat build produksi |
 | `npm run start` | Menjalankan build produksi |
 | `npm run lint` | Menjalankan pemeriksaan lint Next.js |
+
+Server development menyimpan output di `.next-dev`, terpisah dari output production `.next`. Karena itu, server lokal tidak kehilangan chunk ketika build production dijalankan.
 
 ## ⚙️ Pengaturan profil
 

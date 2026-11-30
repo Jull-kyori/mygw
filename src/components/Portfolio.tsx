@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Award, Braces, Check, ChevronLeft, ChevronRight, Code2, Cpu, Database, FileText, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, Moon, Search, Send, Sparkles, Star, Sun, X, Terminal, Smartphone, Wifi, Layers } from 'lucide-react';
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Award, Braces, Check, ChevronLeft, ChevronRight, Code2, Cpu, Database, FileText, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, Search, Send, Sparkles, Star, X, Terminal, Smartphone, Wifi, Layers } from 'lucide-react';
 import { site } from '@/config/site';
 import { featuredProjects } from '@/config/featured';
 import type { Project } from '@/types/github';
@@ -228,14 +228,13 @@ function CodeCard({ reduced }: { reduced: boolean }) {
 }
 
 type PaletteEntry = { group: string; label: string; icon: React.ReactNode; run: () => void };
-function CommandPalette({ open, close, projects, navigate, chooseProject, copyEmail, toggleTheme }: { open: boolean; close: () => void; projects: Project[]; navigate: (section: string) => void; chooseProject: (project: Project) => void; copyEmail: () => void; toggleTheme: () => void }) {
+function CommandPalette({ open, close, projects, navigate, chooseProject, copyEmail }: { open: boolean; close: () => void; projects: Project[]; navigate: (section: string) => void; chooseProject: (project: Project) => void; copyEmail: () => void }) {
   const [query, setQuery] = useState(''); const [selectedIndex, setSelectedIndex] = useState(0); const inputRef = useRef<HTMLInputElement>(null);
   const sections = ['Beranda', 'Tentang', 'Proyek', 'Proses', 'Kontak'];
   const entries: PaletteEntry[] = [
     ...sections.map((section) => ({ group: 'Navigasi', label: `Buka bagian ${section}`, icon: <ArrowDownRight size={15} />, run: () => navigate(section) })),
     ...projects.filter((project) => (project.displayName || project.name).toLowerCase().includes(query.toLowerCase())).slice(0, 5).map((project) => ({ group: 'Proyek', label: project.displayName || project.name, icon: <Layers size={15} />, run: () => chooseProject(project) })),
     ...(site.email ? [{ group: 'Aksi', label: 'Salin alamat email', icon: <Mail size={15} />, run: copyEmail }] : []),
-    { group: 'Aksi', label: 'Ganti tema terang / gelap', icon: <Sun size={15} />, run: () => toggleTheme() },
     { group: 'Aksi', label: 'Buka GitHub', icon: <Github size={15} />, run: () => window.open(`https://github.com/${site.githubUsername}`, '_blank', 'noopener,noreferrer') },
     ...(site.instagram ? [{ group: 'Aksi', label: 'Buka Instagram', icon: <Instagram size={15} />, run: () => window.open(site.instagram, '_blank', 'noopener,noreferrer') }] : []),
     ...(site.tiktok ? [{ group: 'Aksi', label: 'Buka TikTok', icon: <TikTokIcon size={15} />, run: () => window.open(site.tiktok, '_blank', 'noopener,noreferrer') }] : []),
@@ -404,16 +403,26 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
 
 export default function Portfolio({ projects, profile, languages, isFallback }: Props) {
   const [active, setActive] = useState('Beranda'); const [filter, setFilter] = useState('Semua'); const [search, setSearch] = useState(''); const [selected, setSelected] = useState<Project | null>(null);
-  const [theme, setTheme] = useState<'gelap' | 'terang'>('gelap'); const [copied, setCopied] = useState(false); const [role, setRole] = useState(0); const [menuOpen, setMenuOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false); const [activeTech, setActiveTech] = useState<string | null>(null); const [techCategory, setTechCategory] = useState<string>('Semua'); const [activeProcess, setActiveProcess] = useState(0); const [showTop, setShowTop] = useState(false); const [wibTime, setWibTime] = useState(''); const [cvOpen, setCvOpen] = useState(false); const [msgName, setMsgName] = useState(''); const [msgText, setMsgText] = useState(''); const timelineRef = useRef<HTMLDivElement>(null); const projectRailRef = useRef<HTMLDivElement>(null);
-  const [themeRipple, setThemeRipple] = useState<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
-  const reduceMotion = useReducedMotion(); const { scrollYProgress } = useScroll(); const progress = useSpring(scrollYProgress, { stiffness: 65, damping: 24, restDelta: 0.001 });
+  const [copied, setCopied] = useState(false); const [role, setRole] = useState(0); const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false); const [activeTech, setActiveTech] = useState<string | null>(null); const [techCategory, setTechCategory] = useState<string>('Semua'); const [activeProcess, setActiveProcess] = useState(0); const [aboutSlide, setAboutSlide] = useState(0); const [showTop, setShowTop] = useState(false); const [wibTime, setWibTime] = useState(''); const [cvOpen, setCvOpen] = useState(false); const [msgName, setMsgName] = useState(''); const [msgText, setMsgText] = useState(''); const timelineRef = useRef<HTMLDivElement>(null); const projectRailRef = useRef<HTMLDivElement>(null); const aboutTouchStart = useRef<number | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [typedAboutTitle, setTypedAboutTitle] = useState('/ABOUT');
+  useEffect(() => {
+    const title = ['/ABOUT', '/EDUCATION', '/EXPERIENCE'][aboutSlide];
+    if (reduceMotion) { setTypedAboutTitle(title); return; }
+    setTypedAboutTitle('');
+    let character = 0;
+    const timer = window.setInterval(() => {
+      character += 1;
+      setTypedAboutTitle(title.slice(0, character));
+      if (character >= title.length) window.clearInterval(timer);
+    }, 65);
+    return () => window.clearInterval(timer);
+  }, [aboutSlide, reduceMotion]);
   const { scrollYProgress: journeyProgress } = useScroll({ target: timelineRef, offset: ['start 70%', 'end 70%'] });
   const journeyScale = useSpring(useTransform(journeyProgress, [0, 1], [0, 1]), { stiffness: 55, damping: 22 });
   const roles = ['Pengembang Full Stack', 'Penjelajah Data & AI', 'Perakit IoT']; const links = ['Beranda', 'Tentang', 'Proyek', 'Proses', 'Kontak'];
   useEffect(() => {
-    const saved = window.localStorage.getItem('faza-theme');
-    setTheme(saved === 'terang' || saved === 'gelap' ? saved : window.matchMedia('(prefers-color-scheme: light)').matches ? 'terang' : 'gelap');
     const updateClock = () => setWibTime(new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date()));
     updateClock();
     const clockTimer = window.setInterval(updateClock, 30000);
@@ -424,20 +433,6 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { window.clearInterval(clockTimer); window.removeEventListener('scroll', onScroll); };
   }, []);
-  function toggleTheme(event?: React.MouseEvent) {
-    if (reduceMotion) {
-      setTheme((current) => { const next = current === 'gelap' ? 'terang' : 'gelap'; window.localStorage.setItem('faza-theme', next); return next; });
-      return;
-    }
-    const x = event?.clientX ?? window.innerWidth / 2;
-    const y = event?.clientY ?? window.innerHeight / 2;
-    setThemeRipple({ x, y, active: true });
-    // Delay actual theme switch to let ripple start
-    window.setTimeout(() => {
-      setTheme((current) => { const next = current === 'gelap' ? 'terang' : 'gelap'; window.localStorage.setItem('faza-theme', next); return next; });
-    }, 110);
-    window.setTimeout(() => setThemeRipple(r => ({ ...r, active: false })), 900);
-  }
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen((open) => !open); } };
     window.addEventListener('keydown', onShortcut); return () => window.removeEventListener('keydown', onShortcut);
@@ -463,18 +458,9 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
   const usesTechnology = (project: Project, technology: string) => [project.language || '', ...(project.topics || []), ...(project.tech || [])].some((item) => item.toLowerCase() === technology.toLowerCase() || item.toLowerCase().includes(technology.toLowerCase()));
   const topLanguage = Object.entries(projects.reduce<Record<string, number>>((counts, project) => { if (project.language) counts[project.language] = (counts[project.language] || 0) + 1; return counts; }, {})).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Python';
   async function copyEmail() { if (!site.email) return; try { await navigator.clipboard.writeText(site.email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { window.location.href = `mailto:${site.email}`; } }
-  return <main data-theme={theme} className="portfolio-shell">
+  return <main data-theme="gelap" className="portfolio-shell">
     <div className="ambient"><span /><span /><span /><span /></div><div className="bg-grid-pattern" aria-hidden="true" /><div className="bg-ornaments" aria-hidden="true"><span className="ornament-ring ring-1" /><span className="ornament-ring ring-2" /><span className="ornament-cross cross-1">+</span><span className="ornament-cross cross-2">✦</span></div><div className="noise" />
-    <motion.div className="scroll-progress" style={{ scaleX: progress }} />
-    {/* Theme ripple overlay — expands from click point */}
-    {themeRipple.active && !reduceMotion && (
-      <span
-        className={`theme-ripple ${theme === 'terang' ? 'ripple-to-dark' : 'ripple-to-light'}`}
-        style={{ '--rx': `${themeRipple.x}px`, '--ry': `${themeRipple.y}px` } as React.CSSProperties}
-        aria-hidden="true"
-      />
-    )}
-    <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark">F<span>.</span></span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}>{active === label && <motion.i layoutId="nav-active" className="nav-active" />}<span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><button className="icon-button theme-toggle" onClick={(e) => toggleTheme(e)} aria-label={`Aktifkan mode ${theme === 'gelap' ? 'terang' : 'gelap'}`}>{theme === 'gelap' ? <Sun size={17} /> : <Moon size={17} />}</button><a className="button button-primary header-cta" href="#kontak">HIRE ME <ArrowUpRight size={14} /></a><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></header>
+    <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}><span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><a className="button button-primary header-cta" href="#kontak">HIRE ME <ArrowUpRight size={14} /></a><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></header>
 
     <section className="hero section-wrap" id="beranda"><motion.div className="hero-copy" initial={reduceMotion ? false : 'hidden'} animate="show" variants={{ show: { transition: { staggerChildren: reduceMotion ? 0 : 0.12 } } }}><motion.div variants={reveal} className="status-pill"><span className="status-dot" /><ShimmerBadge>TERBUKA UNTUK KOLABORASI</ShimmerBadge></motion.div><motion.p variants={reveal} className="hero-kicker hover-word">Halo, saya</motion.p><motion.h1 variants={reveal} className="hover-word">Faza Ilmal<br /><span className="gradient-text">Mughni<span className="hero-period">.</span></span></motion.h1><motion.div variants={reveal} className="role-line"><span className="role-prefix">Saya seorang</span><AnimatePresence mode="wait"><motion.span key={role} className="role-value" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{roles[role]}</motion.span></AnimatePresence></motion.div><motion.p variants={reveal} className="hero-description">Merancang pengalaman web yang bermakna, mengeksplorasi AI, dan menghubungkan ide digital dengan dunia nyata.</motion.p><motion.div variants={reveal} className="hero-actions"><MagneticLink href="#proyek" className="button button-primary" reduced={Boolean(reduceMotion)}>Jelajahi proyek <ArrowDownRight size={17} /></MagneticLink><MagneticLink href="#kontak" className="button button-glass" reduced={Boolean(reduceMotion)}>Mari terhubung <ArrowUpRight size={16} /></MagneticLink>{site.cvUrl ? <a href={site.cvUrl} target="_blank" rel="noreferrer" className="button button-glass"><FileText size={15} /> Unduh CV</a> : <button type="button" className="button button-glass" onClick={() => setCvOpen(true)}><FileText size={15} /> Ringkasan CV</button>}</motion.div><motion.div variants={reveal} className="social-links"><a className="hover-underline" href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noreferrer"><Github size={16} /> GitHub <ArrowUpRight size={12} /></a>{site.instagram && <a className="hover-underline" href={site.instagram} target="_blank" rel="noreferrer"><Instagram size={16} /> Instagram <ArrowUpRight size={12} /></a>}{site.tiktok && <a className="hover-underline" href={site.tiktok} target="_blank" rel="noreferrer"><TikTokIcon size={16} /> TikTok <ArrowUpRight size={12} /></a>}{site.email && <a className="hover-underline" href={`mailto:${site.email}`}><Mail size={16} /> Email <ArrowUpRight size={12} /></a>}{site.linkedin && <a className="hover-underline" href={site.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn <ArrowUpRight size={12} /></a>}</motion.div><motion.div variants={reveal} className="hero-highlights"><div><span>FOKUS</span><b>Full Stack · AI · IoT</b></div><div><span>BASIS</span><b>Ponorogo, Indonesia</b></div><div><span>PROYEK</span><b>{projects.length}+ Repository</b></div></motion.div></motion.div>
 		<motion.div className="hero-art" initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduceMotion ? 0 : 0.3, duration: reduceMotion ? 0 : 0.8 }}><div className="orbit orbit-one" /><div className="orbit orbit-two" /><Glass className="hero-orb"><div className="orb-top"><span className="orb-spark"><Sparkles size={15} /></span><span>RUANG EKSPLORASI</span></div><div className="orb-glyph profile-photo-wrap"><Image src="/profile-removebg-preview.png" alt="Foto profil Faza Ilmal Mughni tanpa background" width={768} height={1024} priority className="profile-photo" /></div><div className="orb-bottom"><div><span>BERBASIS</span><b>Rasa ingin tahu</b></div><ArrowDownRight size={18} /></div></Glass><CodeCard reduced={Boolean(reduceMotion)} /><Glass className="float-note note-ai"><span className="ai-dot" /><span>AI + IoT</span></Glass><div className="art-caption">PONOROGO, ID <span>·</span> {wibTime ? `${wibTime} WIB` : new Date().getFullYear()}</div></motion.div>
@@ -482,17 +468,20 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
 
     <section className="section-wrap about-section" id="tentang"><span className="editorial-section-index" aria-hidden="true">02/05</span><SectionHeading direction="left" eyebrow="SEDIKIT TENTANG SAYA" title={<>Teknologi dengan<br /><span className="gradient-text">tujuan yang berarti.</span></>} copy="Saya suka memecah persoalan menjadi pengalaman digital yang terasa sederhana, berguna, dan dekat dengan kehidupan sehari-hari." />
       <motion.div className="about-hud" initial={reduceMotion ? false : 'hidden'} whileInView={reduceMotion ? undefined : 'show'} viewport={{ once: true, amount: 0.15 }} variants={{ show: { transition: { staggerChildren: reduceMotion ? 0 : 0.1 } } }}>
-        <motion.div variants={revealLeft}><Glass className="about-core glow" {...usePointerGlow()}>
+        <motion.div variants={revealLeft}><div className="about-core">
           <div className="hud-header"><span className="card-eyebrow">01 / PROFIL INTI</span><span className="hud-badge"><i className="status-dot" /> AKTIF · SEMESTER 7</span></div>
-          <h3 className="hover-word">Belajar, mencoba,<br />lalu membangun.</h3>
-          <p>Mahasiswa Informatika Universitas Muhammadiyah Ponorogo (2022 — sekarang) yang berfokus pada pengembangan produk digital, kecerdasan buatan, dan perangkat IoT.</p>
+          <motion.h3 key={aboutSlide} className="about-page-title" initial={reduceMotion ? false : { opacity: 0, x: 36 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reduceMotion ? 0 : 0.42 }}>{typedAboutTitle}<span className="about-type-caret" aria-hidden="true" /></motion.h3>
+          <div className="about-slide-content" onTouchStart={(event) => { aboutTouchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (aboutTouchStart.current === null) return; const delta = event.changedTouches[0].clientX - aboutTouchStart.current; if (Math.abs(delta) > 45) setAboutSlide((current) => Math.max(0, Math.min(2, current + (delta < 0 ? 1 : -1)))); aboutTouchStart.current = null; }}>
+            <AnimatePresence mode="wait" initial={false}><motion.div key={aboutSlide} initial={reduceMotion ? false : { opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? undefined : { opacity: 0, x: -24 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{aboutSlide === 0 ? <p><strong>Faza Ilmal Mughni</strong>, seorang mahasiswa Teknik Informatika dari Ponorogo yang senang ngulik kode, arsitektur web, dan proyek seputar <em>machine learning</em>. Saya percaya solusi teknologi yang baik tidak harus selalu rumit, asalkan tepat guna dan nyaman dipakai. Senang bisa berkenalan di sini.</p> : aboutSlide === 1 ? <p>Saya menempuh studi Informatika di <strong>Universitas Muhammadiyah Ponorogo</strong> sejak 2022. Perkuliahan menjadi ruang untuk memperkuat dasar pemrograman, memahami sistem, dan menerapkan teknologi lewat proyek nyata.</p> : <p>Saat magang di <strong>Bakesbangpol Ponorogo</strong>, saya membantu pembaruan website instansi dan dashboard admin. Saya juga mengeksplorasi machine learning untuk deteksi deepfake serta prototipe IoT berbasis ESP32.</p>}</motion.div></AnimatePresence>
+          </div>
+          <div className="about-slide-controls"><div className="about-slide-dots">{['Tentang', 'Pendidikan', 'Pengalaman'].map((label, index) => <button key={label} type="button" aria-label={`Tampilkan ${label}`} aria-current={aboutSlide === index ? 'step' : undefined} onClick={() => setAboutSlide(index)}><span>0{index + 1}</span>{label}</button>)}</div><div className="about-slide-arrows"><button type="button" aria-label="Sebelumnya" disabled={aboutSlide === 0} onClick={() => setAboutSlide((slide) => Math.max(0, slide - 1))}><ChevronLeft size={16} /></button><button type="button" aria-label="Berikutnya" disabled={aboutSlide === 2} onClick={() => setAboutSlide((slide) => Math.min(2, slide + 1))}><ChevronRight size={16} /></button></div></div>
           <div className="about-telemetry">
             <div><span>DOMISILI</span><b><MapPin size={12} /> Ponorogo, ID</b></div>
             <div><span>REPOSITORY</span><b><Github size={12} /> {profile?.public_repos ?? projects.length}+ Publik</b></div>
             <div><span>BAHASA UTAMA</span><b><Code2 size={12} /> {topLanguage}</b></div>
           </div>
           <div className="about-core-foot"><span className="about-signature">faza<span>.</span>dev</span><span className="language-visual" aria-hidden="true"><i /><i /><i /><i /><i /></span></div>
-        </Glass></motion.div>
+        </div></motion.div>
         <motion.div variants={revealRight}><Glass className="about-focus-hud glow" {...usePointerGlow()}>
           <div className="hud-header"><span className="card-eyebrow">02 / BIDANG EKSPLORASI</span><span className="hud-tag">UMPO · FT</span></div>
           <div className="focus-row"><span className="focus-icon focus-web"><Code2 size={16} /></span><div><b>Web full stack</b><small>Dari ide ke produk digital modern</small></div><ArrowUpRight size={15} /></div>
@@ -501,7 +490,7 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
         </Glass></motion.div>
       </motion.div></section>
 
-    <div className="portfolio-ticker" aria-label="Fokus: produk digital, web, AI, dan IoT"><div aria-hidden="true">PRODUK DIGITAL <span>✳</span> WEB FULL STACK <span>✳</span> AI & DATA <span>✳</span> INTERNET OF THINGS <span>✳</span></div></div>
+    <div className="portfolio-ticker" aria-label="Fokus: produk digital, web, AI, dan IoT"><div aria-hidden="true"><span className="ticker-group">PRODUK DIGITAL <i>✳</i> WEB FULL STACK <i>✳</i> AI & DATA <i>✳</i> INTERNET OF THINGS <i>✳</i></span><span className="ticker-group">PRODUK DIGITAL <i>✳</i> WEB FULL STACK <i>✳</i> AI & DATA <i>✳</i> INTERNET OF THINGS <i>✳</i></span></div></div>
 
     <div className="section-divider" aria-hidden="true"><i /><span>✦</span><i /></div>
 
@@ -599,7 +588,7 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
         <path d="M0,42 C360,14 720,62 1080,34 C1260,20 1380,48 1440,42 C1800,14 2160,62 2520,34 C2700,20 2820,48 2880,42 L2880,64 L0,64 Z" fill="rgba(100,220,215,0.045)" />
       </svg>
     </div>
-    <footer className="site-footer"><a href="#beranda" className="brand"><span className="brand-mark">F<span>.</span></span><span>Faza<span className="brand-last"> Mughni</span></span></a><span>Dibuat dengan rasa ingin tahu <span className="footer-heart">✳</span> dari Ponorogo</span><a className="back-top" href="#beranda">Kembali ke atas <ArrowUpRight size={14} /></a><small>© {new Date().getFullYear()} FAZA ILMAL MUGHNI</small></footer>
+    <footer className="site-footer"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><span>Dibuat dengan rasa ingin tahu <span className="footer-heart">✳</span> dari Ponorogo</span><a className="back-top" href="#beranda">Kembali ke atas <ArrowUpRight size={14} /></a><small>© {new Date().getFullYear()} FAZA ILMAL MUGHNI</small></footer>
     <AnimatePresence>{showTop && <motion.a href="#beranda" className="floating-top-btn glass" initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.9 }} aria-label="Kembali ke atas"><ArrowDown size={15} style={{ transform: 'rotate(180deg)' }} /></motion.a>}</AnimatePresence>
     <AnimatePresence>{selected && <ProjectModal project={selected} close={() => setSelected(null)} />}</AnimatePresence>
     <AnimatePresence>{cvOpen && (
@@ -615,6 +604,6 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
         </motion.div>
       </motion.div>
     )}</AnimatePresence>
-    <CommandPalette open={paletteOpen} close={() => setPaletteOpen(false)} projects={projects} navigate={(section) => { const id = section === 'Beranda' ? 'beranda' : section.toLowerCase(); document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); setPaletteOpen(false); }} chooseProject={setSelected} copyEmail={copyEmail} toggleTheme={toggleTheme} />
+    <CommandPalette open={paletteOpen} close={() => setPaletteOpen(false)} projects={projects} navigate={(section) => { const id = section === 'Beranda' ? 'beranda' : section.toLowerCase(); document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); setPaletteOpen(false); }} chooseProject={setSelected} copyEmail={copyEmail} />
   </main>;
 }

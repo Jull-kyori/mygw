@@ -1,4 +1,5 @@
 /* Editorial monochrome layout for Faza's portfolio. */
+body { background: #f2f2f2; }
 .portfolio-shell {
   --local-bg: #fff;
   --local-fg: #111;
@@ -8,11 +9,9 @@
   --local-border: #dedede;
   overflow: clip;
   color: var(--local-fg);
-  background: #fff;
+  background: #f2f2f2;
   filter: grayscale(1);
 }
-.portfolio-shell[data-theme="gelap"] { --local-bg: #fff; --local-fg: #111; }
-.portfolio-shell[data-theme="terang"] { --local-bg: #fff; --local-fg: #111; }
 .portfolio-shell::before,
 .portfolio-shell .ambient,
 .portfolio-shell .bg-grid-pattern,
@@ -21,31 +20,33 @@
 .portfolio-shell .star-field,
 .portfolio-shell .cursor-glow,
 .portfolio-shell .section-divider { display: none !important; }
-.portfolio-shell .scroll-progress { display: none !important; }
 
 /* Floating navigation remains pinned while the page scrolls. */
 .portfolio-shell .site-header {
   position: sticky;
   z-index: 50;
-  top: 14px;
+  top: 10px;
   width: min(1180px, calc(100% - 48px));
-  height: 60px;
-  margin: 14px auto 0;
-  padding: 0 14px 0 18px;
+  height: 46px;
+  margin: 10px auto 0;
+  padding: 0 12px 0 14px;
   border: 1px solid #d7d7d7;
-  border-radius: 14px;
+  border-radius: 999px;
   background: #fff;
   box-shadow: 0 8px 26px rgb(0 0 0 / 5%);
 }
-.portfolio-shell .brand-mark { border-radius: 6px; background: #111; color: #fff; border: 0; }
+.portfolio-shell .brand-mark { width: 30px; height: 30px; border-radius: 50%; background: #111; color: #fff; border: 0; font-size: 9px; font-weight: 700; letter-spacing: -.5px; }
 .portfolio-shell .brand-mark span { color: #fff; }
-.portfolio-shell .nav-pill { background: #f5f5f5; border: 0; box-shadow: none; backdrop-filter: none; }
-.portfolio-shell .nav-pill a { color: #777; }
+.portfolio-shell .nav-pill { gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+.portfolio-shell .nav-pill a { padding: 8px 10px; border-radius: 0; color: #111; }
 .portfolio-shell .nav-pill a.active { color: #111; }
-.portfolio-shell .nav-active { background: #fff; border: 1px solid #e1e1e1; }
+.portfolio-shell .nav-pill a:not(:last-child)::after { content: "/"; margin-left: 18px; color: #888; font-weight: 400; }
+.portfolio-shell .nav-pill a .nav-label::after { bottom: -5px; height: 2px; border-radius: 0; background: #111; transform-origin: left; }
+.portfolio-shell .nav-pill a.active .nav-label::after,
+.portfolio-shell .nav-pill a:hover .nav-label::after { transform: scaleX(1); transform-origin: left; }
 .portfolio-shell .header-actions { gap: 6px; }
-.portfolio-shell .icon-button { border-radius: 8px; background: #fff; color: #111; }
-.portfolio-shell .header-cta { min-height: 36px; padding: 0 14px; border-radius: 5px; font-size: 9px; letter-spacing: .08em; }
+.portfolio-shell .site-header .icon-button { width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #111; }
+.portfolio-shell .header-cta { min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 9px; letter-spacing: .08em; }
 .portfolio-shell .button-primary { background: #111; color: #fff; box-shadow: none; }
 .portfolio-shell .button-primary:hover { background: #333; }
 .portfolio-shell :is(.button-glass, .filter-chip, .search-box, .tech-tab, .tech-node) { background: #fff; color: #111; box-shadow: none; backdrop-filter: none; }
@@ -58,10 +59,10 @@
   grid-template-columns: 1fr;
   place-items: center;
   width: 100%;
-  min-height: min(760px, calc(100svh - 88px));
-  padding: 64px max(24px, calc((100vw - 1180px) / 2)) 70px;
+  min-height: min(620px, calc(100svh - 88px));
+  padding: 38px max(24px, calc((100vw - 1180px) / 2)) 0;
   overflow: hidden;
-  background: #f1f1f1 !important;
+  background: #f2f2f2 !important;
 }
 .portfolio-shell .hero::before {
   content: "FULL STACK DEVELOPER   ·   FULL STACK DEVELOPER   ·   ";
@@ -71,7 +72,7 @@
   left: 0;
   width: max-content;
   color: #111;
-  opacity: .12;
+  opacity: 1;
   white-space: nowrap;
   font: 900 clamp(92px, 15vw, 220px)/.8 var(--font-display);
   letter-spacing: -.075em;
@@ -96,15 +97,17 @@
 .portfolio-shell .hero-copy .hero-highlights { display: none !important; }
 .portfolio-shell .hero-copy .role-line { height: auto; margin: 0; font-size: 14px; }
 .portfolio-shell .hero-copy .role-prefix { display: none; }
-.portfolio-shell .hero-copy .role-value { color: #111; }
+.portfolio-shell .hero-copy .role-value { color: #111; opacity: 1; }
 .portfolio-shell .hero-art {
   z-index: 2;
   grid-column: 1;
   grid-row: 1;
-  width: min(620px, 78vw);
-  height: min(640px, 78svh);
-  min-height: 450px;
+  width: min(760px, 90vw);
+  height: min(560px, 72svh);
+  min-height: 400px;
   margin: 0 auto;
+  transform: none;
+  filter: none !important;
 }
 .portfolio-shell .hero-orb,
 .portfolio-shell .hero-orb.glass {
@@ -115,6 +118,8 @@
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   transform: none;
   animation: none !important;
 }
@@ -130,10 +135,14 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
+.portfolio-shell .hero-orb::before,
+.portfolio-shell .hero-orb::after { display: none !important; }
 .portfolio-shell .profile-photo-wrap::before,
 .portfolio-shell .profile-photo-wrap::after { display: none !important; }
-.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; }
+.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.2); transform-origin: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; filter: grayscale(1) contrast(1.06) !important; }
 .portfolio-shell .scroll-cue { right: max(24px, calc((100vw - 1180px) / 2)); bottom: 24px; left: auto; color: #111; }
 .portfolio-shell .scroll-cue svg { color: #111; }
 @keyframes editorial-marquee { to { transform: translate(-50%, -50%); } }
@@ -153,6 +162,8 @@
   color: #f7f7f7;
 }
 .portfolio-shell .about-section > .section-heading { display: none; }
+.portfolio-shell .about-section::before,
+.portfolio-shell .about-section::after { display: none; }
 .portfolio-shell .editorial-section-index { position: absolute; top: 36px; right: max(24px, calc((100vw - 1180px) / 2)); color: #777; font-size: 10px; letter-spacing: .12em; }
 .portfolio-shell .about-section::before {
   content: "/ABOUT";
@@ -171,15 +182,28 @@
   color: #424242;
   font: 400 clamp(74px, 10vw, 140px)/.8 Arial, sans-serif;
 }
-.portfolio-shell .about-hud { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: block; }
+.portfolio-shell .about-hud { grid-column: 1 / -1; grid-row: 1; align-self: center; display: block; }
 .portfolio-shell .about-hud > div:first-child { display: block; }
-.portfolio-shell .about-core { padding: 0; border: 0; background: transparent; box-shadow: none; }
-.portfolio-shell :is(.about-core .hud-header, .about-core h3, .about-core .about-telemetry,
+.portfolio-shell .about-core { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; column-gap: clamp(35px, 8vw, 120px); row-gap: 22px; max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+.portfolio-shell :is(.about-core .hud-header, .about-core .about-telemetry,
   .about-core .about-core-foot, .about-focus-hud) { display: none !important; }
+.portfolio-shell .about-core h3 { grid-column: 1; grid-row: 1 / span 2; display: block; margin: 0; color: #fff; font: 900 clamp(44px, 7.4vw, 106px)/.86 var(--font-display); letter-spacing: -.075em; overflow-wrap: anywhere; }
+.portfolio-shell .about-type-caret { display: inline-block; width: .075em; height: .72em; margin-left: .12em; vertical-align: -.02em; background: currentColor; animation: about-caret-blink .8s steps(2, start) infinite; }
+@keyframes about-caret-blink { to { visibility: hidden; } }
 .portfolio-shell .about-core p { max-width: 510px; margin: 0; color: #e5e5e5; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.7; }
+.portfolio-shell .about-slide-content { grid-column: 2; grid-row: 1; min-height: 150px; touch-action: pan-y; }
+.portfolio-shell .about-slide-controls { grid-column: 2; grid-row: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 510px; margin-top: 0; }
+.portfolio-shell .about-slide-dots { display: flex; flex-wrap: wrap; gap: clamp(10px, 2vw, 24px); }
+.portfolio-shell .about-slide-dots button { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: transparent; color: #777; font: 600 9px var(--font-display); cursor: pointer; transition: color .2s; }
+.portfolio-shell .about-slide-dots button span { font-size: 8px; }
+.portfolio-shell .about-slide-dots button[aria-current="step"] { color: #fff; }
+.portfolio-shell .about-slide-arrows { display: flex; gap: 7px; }
+.portfolio-shell .about-slide-arrows button { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #444; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: background .2s, color .2s; }
+.portfolio-shell .about-slide-arrows button:hover:not(:disabled) { background: #fff; color: #111; }
+.portfolio-shell .about-slide-arrows button:disabled { opacity: .3; cursor: default; }
 .portfolio-shell .about-core p::before { content: "“"; }
 .portfolio-shell .about-core p::after { content: "”"; }
-.portfolio-shell .about-core::after { content: "SAAT INI  /  INFORMATIKA UMPO · WEB, AI & IOT"; display: block; margin-top: 28px; color: #888; font-size: 9px; font-weight: 650; letter-spacing: .12em; }
+.portfolio-shell .about-core::after { display: none; }
 
 /* Moving divider and selected work carousel. */
 .portfolio-shell .portfolio-ticker {
@@ -189,9 +213,10 @@
   background: #111;
   white-space: nowrap;
 }
-.portfolio-shell .portfolio-ticker > div { width: max-content; animation: ticker-scroll 26s linear infinite; font-size: 11px; font-weight: 650; letter-spacing: .16em; }
-.portfolio-shell .portfolio-ticker span { padding: 0 24px; color: #999; }
-@keyframes ticker-scroll { to { transform: translateX(-35%); } }
+.portfolio-shell .portfolio-ticker > div { display: flex; width: max-content; animation: ticker-scroll 26s linear infinite; font-size: 11px; font-weight: 650; letter-spacing: .16em; will-change: transform; }
+.portfolio-shell .portfolio-ticker .ticker-group { display: flex; flex: none; align-items: center; padding-right: 24px; }
+.portfolio-shell .portfolio-ticker i { padding: 0 24px; color: #999; font-style: normal; }
+@keyframes ticker-scroll { to { transform: translateX(-50%); } }
 .portfolio-shell .projects-section { width: min(1180px, calc(100% - 48px)); padding-top: 105px; padding-bottom: 115px; }
 .portfolio-shell .project-heading .section-heading h2 { font-size: clamp(56px, 9vw, 120px); letter-spacing: -.075em; line-height: .9; }
 .portfolio-shell .project-heading .section-heading h2 br { display: none; }
@@ -261,23 +286,24 @@
 .portfolio-shell .footer-wave { display: none; }
 
 @media (max-width: 760px) {
-  .portfolio-shell .site-header { top: 8px; width: calc(100% - 24px); height: 54px; margin-top: 8px; border-radius: 12px; }
+  .portfolio-shell .site-header { top: 8px; width: calc(100% - 24px); height: 44px; margin-top: 8px; border-radius: 999px; }
   .portfolio-shell .site-header .search-toggle,
-  .portfolio-shell .site-header .theme-toggle { display: none; }
-  .portfolio-shell .site-header .header-cta { min-height: 34px; padding: 0 10px; }
+  .portfolio-shell .site-header .header-cta { min-height: 30px; padding: 0 10px; }
   .portfolio-shell .site-header .menu-toggle { display: grid; }
-  .portfolio-shell .nav-pill { display: none; top: 60px; left: auto; right: 0; transform: none; position: absolute; flex-wrap: wrap; justify-content: center; padding: 8px; border: 1px solid #ddd; border-radius: 12px; background: #fff; }
+  .portfolio-shell .nav-pill { display: none; top: 52px; left: auto; right: 0; transform: none; position: absolute; flex-wrap: wrap; justify-content: center; padding: 8px; border: 1px solid #ddd; border-radius: 12px; background: #fff; }
   .portfolio-shell .nav-pill.nav-open { display: flex; }
-  .portfolio-shell .hero { min-height: 680px; padding: 76px 18px 54px; }
+  .portfolio-shell .hero { min-height: 600px; padding: 68px 18px 42px; }
   .portfolio-shell .hero-copy { top: 20px; left: 20px; width: calc(100% - 40px); }
-  .portfolio-shell .hero-art { width: min(100%, 520px); height: 540px; min-height: 0; }
+  .portfolio-shell .hero-art { width: min(100%, 540px); height: 500px; min-height: 0; transform: none; }
   .portfolio-shell .hero::before { font-size: clamp(68px, 17vw, 112px); }
   .portfolio-shell .scroll-cue { right: 20px; bottom: 18px; }
   .portfolio-shell .about-section { grid-template-columns: 1fr; min-height: 570px; row-gap: 32px; padding: 90px 24px; }
   .portfolio-shell .editorial-section-index { top: 24px; right: 24px; }
-  .portfolio-shell .about-section::before { grid-column: 1; grid-row: 1; font-size: clamp(68px, 15vw, 96px); }
-  .portfolio-shell .about-section::after { display: none; }
-  .portfolio-shell .about-hud { grid-column: 1; grid-row: 2; }
+  .portfolio-shell .about-hud { grid-column: 1; grid-row: 1; }
+  .portfolio-shell .about-core { grid-template-columns: 1fr; row-gap: 22px; }
+  .portfolio-shell .about-core h3 { grid-column: 1; grid-row: 1; font-size: clamp(36px, 10vw, 68px); overflow-wrap: normal; }
+  .portfolio-shell .about-slide-content { grid-column: 1; grid-row: 2; min-height: 0; }
+  .portfolio-shell .about-slide-controls { grid-column: 1; grid-row: 3; }
   .portfolio-shell .projects-section, .portfolio-shell .contact-section { width: calc(100% - 36px); }
   .portfolio-shell .project-heading .section-heading h2 { font-size: clamp(48px, 13vw, 76px); }
   .portfolio-shell .project-tools { align-items: stretch; flex-direction: column-reverse; }
