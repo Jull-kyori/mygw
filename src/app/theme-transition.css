@@ -585,3 +585,95 @@
   .portfolio-shell .about-hud { grid-row: 3; }
   .portfolio-shell .about-core p { font-size: 14px; }
 }
+
+/* One consistent monochrome system for every section and interactive state. */
+.portfolio-shell {
+  --local-accent: #fff;
+  --local-border: #383838;
+  --local-surface: #171717;
+  background: #0b0b0b !important;
+  color: #f5f5f5 !important;
+}
+.portfolio-shell[data-theme="terang"] {
+  --local-bg: #fff;
+  --local-fg: #111;
+  --local-muted: #555;
+  --local-soft: #777;
+  --local-surface: #f2f2f2;
+  --local-border: #d3d3d3;
+  background: #fff !important;
+  color: #111 !important;
+}
+.portfolio-shell :is(
+  .hero, .about-section, .projects-section, .skills-section,
+  .journey-section, .contact-section, .section-wrap
+) {
+  background-color: transparent !important;
+}
+.portfolio-shell :is(
+  .glass, .project-card, .about-core, .about-focus-hud, .tech-console,
+  .skill-group, .timeline-card, .contact-panel, .contact-links,
+  .projects-more, .mac-project-window, .search-box, .filter-chip,
+  .tech-tab, .tech-node, .button-glass
+) {
+  border-color: var(--local-border) !important;
+  box-shadow: none !important;
+}
+.portfolio-shell :is(
+  .glass, .project-card, .about-core, .about-focus-hud, .tech-console,
+  .skill-group, .timeline-card, .contact-panel, .contact-links,
+  .projects-more, .mac-project-window
+) {
+  background: var(--local-surface) !important;
+}
+.portfolio-shell :is(.gradient-text, .button-primary, .nav-active, .nav-pill a.active) {
+  color: var(--local-fg) !important;
+  background: var(--local-surface) !important;
+  border-color: var(--local-border) !important;
+  box-shadow: none !important;
+}
+.portfolio-shell .gradient-text {
+  -webkit-text-fill-color: currentColor !important;
+}
+.portfolio-shell :is(
+  .status-dot, .ai-dot, .hud-badge, .hud-tag, .focus-icon,
+  .tech-node-icon, .tech-node-pulse, .language-dot, .project-count span,
+  .project-meta span svg, .featured-label, .section-divider span,
+  .scroll-cue svg, .timeline-dot, .contact-links .contact-card > span,
+  .achievement-icon, .button-primary svg
+) {
+  color: var(--local-fg) !important;
+  border-color: var(--local-border) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.portfolio-shell :is(.status-dot, .ai-dot) {
+  background: #aaa !important;
+}
+.portfolio-shell .button-primary {
+  background: #f5f5f5 !important;
+  color: #111 !important;
+}
+.portfolio-shell[data-theme="terang"] .button-primary {
+  background: #111 !important;
+  color: #fff !important;
+}
+.portfolio-shell .scroll-progress {
+  background: var(--local-fg) !important;
+}
+.portfolio-shell .glass::before,
+.portfolio-shell .glow::after,
+.portfolio-shell .ambient,
+.portfolio-shell .bg-grid-pattern,
+.portfolio-shell .noise {
+  display: none !important;
+}
+.portfolio-shell[data-theme="terang"] :is(
+  .site-header, .nav-pill, .glass, .project-card, .about-core,
+  .about-focus-hud, .tech-console, .skill-group, .timeline-card,
+  .contact-panel, .contact-links, .projects-more, .mac-project-window
+) {
+  background: var(--local-surface) !important;
+  border-color: var(--local-border) !important;
+  box-shadow: none !important;
+}
