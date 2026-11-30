@@ -1,358 +1,142 @@
-/* ============================================================
-   SMOOTH THEME TRANSITION
-   Efek ripple dari titik klik + transisi semua properti warna
-   ============================================================ */
-
-/* ── 1. Global color/surface transition — semua elemen berubah warna perlahan seperti ombak ── */
+/* Theme transition and portfolio-wide visual system. */
 *,
 *::before,
 *::after {
   transition:
-    background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color     0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    color            0.60s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow       0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    fill             0.60s cubic-bezier(0.22, 1, 0.36, 1),
-    stroke           0.60s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color .45s ease,
+    border-color .45s ease,
+    color .4s ease,
+    box-shadow .45s ease;
 }
 
-/* Kecualikan properti transform & opacity dari transisi global
-   agar animasi Framer Motion tetap berjalan mulus tanpa terganggu */
-*,
-*::before,
-*::after {
-  transition-property:
-    background-color,
-    border-color,
-    color,
-    box-shadow,
-    fill,
-    stroke,
-    backdrop-filter,
-    -webkit-backdrop-filter,
-    text-shadow;
-}
-
-/* ── 2. Theme ripple — lingkaran yang mengembang dari titik klik ── */
 .theme-ripple {
   position: fixed;
   z-index: 9999;
-  pointer-events: none;
-  border-radius: 50%;
+  top: var(--ry, 50%);
+  left: var(--rx, 50%);
   width: 1px;
   height: 1px;
-  left: var(--rx, 50%);
-  top:  var(--ry, 50%);
+  border-radius: 50%;
+  pointer-events: none;
   transform: translate(-50%, -50%) scale(0);
-  animation: theme-ripple-expand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: theme-ripple-expand .85s cubic-bezier(.16, 1, .3, 1) forwards;
 }
-
-/* Ripple menuju gelap → lingkaran gelap */
 .theme-ripple.ripple-to-dark {
-  background: radial-gradient(circle, rgba(13,13,25,0.96) 0%, rgba(13,13,25,0.90) 60%, transparent 100%);
+  background: radial-gradient(circle, rgba(0, 0, 0, .96), rgba(0, 0, 0, .9) 60%, transparent);
 }
-
-/* Ripple menuju terang → lingkaran terang */
 .theme-ripple.ripple-to-light {
-  background: radial-gradient(circle, rgba(240,239,247,0.96) 0%, rgba(240,239,247,0.90) 60%, transparent 100%);
+  background: radial-gradient(circle, rgba(255, 255, 255, .96), rgba(255, 255, 255, .9) 60%, transparent);
 }
-
 @keyframes theme-ripple-expand {
-  0%   { transform: translate(-50%, -50%) scale(0);    opacity: 0.95; }
-  65%  { transform: translate(-50%, -50%) scale(2800); opacity: 0.75; }
+  0% { transform: translate(-50%, -50%) scale(0); opacity: .95; }
+  65% { transform: translate(-50%, -50%) scale(2800); opacity: .75; }
   100% { transform: translate(-50%, -50%) scale(3400); opacity: 0; }
 }
 
-/* ── 3. Shell transition — background, warna, shadow halus ── */
 .portfolio-shell {
-  transition:
-    background-color 0.65s cubic-bezier(0.4, 0, 0.2, 1),
-    color            0.5s  cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* ── 4. Header & nav pill transition ── */
-.site-header {
-  transition:
-    background-color 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color     0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow       0.55s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.nav-pill {
-  transition:
-    background-color 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color     0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow       0.55s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* ── 5. Glass cards transition ── */
-.glass,
-.project-card,
-.about-main, .about-campus, .about-focus,
-.stat-card, .skill-group, .timeline-card,
-.contact-panel, .contact-links,
-.modal, .modal-compact, .modal-frameless,
-.tech-node, .filter-chip, .search-box,
-.project-list-row, .achievement-pill,
-.floating-top-btn, .status-pill,
-.hero-orb, .float-note {
-  transition:
-    background-color 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color     0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow       0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    color            0.45s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* ── 6. Scroll progress bar color shift ── */
-.scroll-progress {
-  transition: none !important; /* scaleX sudah dihandle Framer Motion */
-}
-
-/* ── 7. Theme toggle button — ikon berputar saat ganti tema ── */
-.theme-toggle {
+  --local-bg: #0b0b0b;
+  --local-fg: #f5f5f5;
+  --local-muted: #b8b8b8;
+  --local-soft: #888;
+  --local-surface: #171717;
+  --local-border: #383838;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
+  color: var(--local-fg) !important;
+  background: var(--local-bg) !important;
+  filter: grayscale(1);
+}
+.portfolio-shell[data-theme="terang"] {
+  --local-bg: #fff;
+  --local-fg: #111;
+  --local-muted: #555;
+  --local-soft: #777;
+  --local-surface: #f2f2f2;
+  --local-border: #d3d3d3;
 }
 
-.theme-toggle svg {
-  transition:
-    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity   0.3s ease !important;
+/* Keep every section on the same monochrome canvas. */
+.portfolio-shell :is(
+  .hero, .about-section, .projects-section, .skills-section,
+  .journey-section, .contact-section, .section-wrap
+) {
+  background: transparent !important;
 }
-
-.theme-toggle:active svg {
-  transform: rotate(30deg) scale(0.85);
-}
-
-/* ── 8. Background gradient shift smooth ── */
-.portfolio-shell,
-.portfolio-shell[data-theme=terang] {
-  transition:
-    background 0.70s cubic-bezier(0.4, 0, 0.2, 1),
-    color      0.50s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* ── 9. CSS variable-driven colors ── */
-/* Semua elemen yang menggunakan var() otomatis ikut transisi
-   karena property-nya sudah tercakup di global transition di atas */
-
-/* ── 10. Gradient text — tidak bisa transition warna, tapi opacity bisa ── */
-.gradient-text {
-  transition: opacity 0.4s ease !important;
-}
-
-/* ── 11. Ambient blobs — warna berubah perlahan ── */
-.ambient span {
-  transition: background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* ── 12. Reduced motion — matikan ripple dan semua efek ── */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration:  0.01ms !important;
-  }
-
-  .theme-ripple {
-    display: none !important;
-  }
-}
-
-/* Solid surfaces: keep the visual hierarchy without the expensive glass blur. */
-.portfolio-shell .glass,
-.portfolio-shell .site-header,
-.portfolio-shell .nav-pill,
-.portfolio-shell .palette,
-.portfolio-shell .modal,
-.portfolio-shell .project-card,
-.portfolio-shell .project-hover-preview,
-.portfolio-shell .contact-panel,
-.portfolio-shell .about-main,
-.portfolio-shell .about-campus,
-.portfolio-shell .about-focus,
-.portfolio-shell .stat-card,
-.portfolio-shell .skill-group,
-.portfolio-shell .timeline-card,
-.portfolio-shell .contact-links {
+.portfolio-shell :is(
+  .glass, .project-card, .about-core, .about-focus-hud, .tech-console,
+  .skill-group, .timeline-card, .contact-panel, .contact-links,
+  .projects-more, .mac-project-window
+) {
+  border-color: var(--local-border) !important;
+  background: var(--local-surface) !important;
+  box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-
-.portfolio-shell .glass,
-.portfolio-shell .contact-panel { background: #171a28 !important; }
-.portfolio-shell .site-header { position: sticky !important; top: 12px; z-index: 50; width: min(820px, calc(100% - 32px)); height: 58px; margin: 12px auto 0 !important; padding: 0 14px; border-radius: 999px; background: #171a28 !important; border-color: #303750; box-shadow: 0 12px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.04) inset; }
-.portfolio-shell .nav-pill { background: #22283b !important; border-color: #39435f; box-shadow: none; }
-.portfolio-shell .nav-active { background: #34466e !important; border-color: #4b659b; }
-.portfolio-shell .project-card,
-.portfolio-shell .about-main,
-.portfolio-shell .about-campus,
-.portfolio-shell .about-focus,
-.portfolio-shell .stat-card,
-.portfolio-shell .skill-group,
-.portfolio-shell .timeline-card,
-.portfolio-shell .contact-links { background: #1b2031 !important; }
-.portfolio-shell[data-theme=terang] .glass,
-.portfolio-shell[data-theme=terang] .contact-panel,
-.portfolio-shell[data-theme=terang] .site-header { background: #f4f4f7 !important; border-color: #d7d7df; box-shadow: 0 10px 28px rgba(32,32,45,.12); }
-.portfolio-shell[data-theme=terang] .nav-pill { background: #e6e7ed !important; border-color: #c9cad5; }
-.portfolio-shell[data-theme=terang] .nav-active { background: #cfdcff !important; border-color: #adc1f4; }
-.portfolio-shell[data-theme=terang] .project-card,
-.portfolio-shell[data-theme=terang] .about-main,
-.portfolio-shell[data-theme=terang] .about-campus,
-.portfolio-shell[data-theme=terang] .about-focus,
-.portfolio-shell[data-theme=terang] .stat-card,
-.portfolio-shell[data-theme=terang] .skill-group,
-.portfolio-shell[data-theme=terang] .timeline-card,
-.portfolio-shell[data-theme=terang] .contact-links { background: #f0f1f5 !important; }
-
-@media (max-width: 900px) {
-  .portfolio-shell .site-header { width: calc(100% - 24px); }
+.portfolio-shell :is(.gradient-text, .button-primary) {
+  color: var(--local-fg) !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none !important;
 }
-@media (max-width: 640px) {
-  .portfolio-shell .site-header { top: 8px; width: calc(100% - 20px); height: 54px; margin: 8px auto 0 !important; border-radius: 22px; }
+.portfolio-shell .button-primary {
+  color: #111 !important;
+  background: #f5f5f5 !important;
 }
-
-/* Brush reveal: profile2.png follows the pointer over the original photo. */
-.profile-photo-wrap::before {
-  content: "" !important;
-  inset: 0 !important;
-  z-index: 2;
-  display: block !important;
-  padding: 0 !important;
-  background-image: url('/profile2.png') !important;
-  background-size: cover;
-  background-position: center 38%;
-  background-repeat: no-repeat;
-  opacity: var(--brush-opacity, 0);
-  transform: none !important;
-  transition: opacity .16s ease;
-  -webkit-mask-image:
-    radial-gradient(ellipse 88px 126px at var(--brush-x, 50%) var(--brush-y, 50%), #000 0 42%, transparent 76%),
-    radial-gradient(ellipse 48px 78px at calc(var(--brush-x, 50%) + 28px) calc(var(--brush-y, 50%) - 22px), #000 0 38%, transparent 78%),
-    radial-gradient(ellipse 42px 70px at calc(var(--brush-x, 50%) - 32px) calc(var(--brush-y, 50%) + 26px), #000 0 36%, transparent 80%);
-  mask-image:
-    radial-gradient(ellipse 88px 126px at var(--brush-x, 50%) var(--brush-y, 50%), #000 0 42%, transparent 76%),
-    radial-gradient(ellipse 48px 78px at calc(var(--brush-x, 50%) + 28px) calc(var(--brush-y, 50%) - 22px), #000 0 38%, transparent 78%),
-    radial-gradient(ellipse 42px 70px at calc(var(--brush-x, 50%) - 32px) calc(var(--brush-y, 50%) + 26px), #000 0 36%, transparent 80%);
-  -webkit-mask-composite: source-over;
-  mask-composite: add;
+.portfolio-shell[data-theme="terang"] .button-primary {
+  color: #fff !important;
+  background: #111 !important;
 }
-
-/* Compact layout + solid color bands for a lighter page. */
-.portfolio-shell { background: linear-gradient(180deg, #111827 0%, #172554 24%, #1f2937 45%, #1e1b4b 66%, #123044 84%, #3b1d3d 100%) !important; }
-.portfolio-shell .section-wrap {
-  width: 100%;
-  border-radius: 0;
-  padding-left: max(16px, calc((100% - 980px) / 2));
-  padding-right: max(16px, calc((100% - 980px) / 2));
-  overflow: visible;
+.portfolio-shell .site-header {
+  position: sticky !important;
+  z-index: 50;
+  top: 12px;
+  width: min(820px, calc(100% - 32px));
+  height: 58px;
+  margin: 12px auto 0 !important;
+  padding: 0 14px;
+  border: 1px solid var(--local-border) !important;
+  border-radius: 999px;
+  background: var(--local-surface) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
-.portfolio-shell .hero,
-.portfolio-shell .about-section,
-.portfolio-shell .projects-section,
-.portfolio-shell .skills-section,
-.portfolio-shell .journey-section,
-.portfolio-shell .contact-section { min-height: 0; background: transparent !important; }
-.portfolio-shell .hero { min-height: 570px; padding-top: 52px; padding-bottom: 74px; }
-.portfolio-shell .about-section { padding-top: 68px; padding-bottom: 68px; }
-.portfolio-shell .projects-section { padding-top: 72px; padding-bottom: 68px; }
-.portfolio-shell .skills-section { padding-top: 72px; padding-bottom: 68px; }
-.portfolio-shell .journey-section { padding-top: 72px; padding-bottom: 68px; }
-.portfolio-shell .contact-section { padding-top: 68px; padding-bottom: 68px; }
-.portfolio-shell section.section-wrap + section.section-wrap { margin-top: 0; }
-.portfolio-shell .section-heading { margin-bottom: 28px; }
-.portfolio-shell .project-heading .section-heading { margin-bottom: 28px; }
-.portfolio-shell .glass { box-shadow: 0 10px 24px rgba(0,0,0,.16) !important; }
-.portfolio-shell .site-header { box-shadow: 0 10px 24px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.04) inset; }
-
-.portfolio-shell[data-theme=terang] { background: linear-gradient(180deg, #e8eefc 0%, #e6edff 24%, #edf1f5 45%, #eeeaff 66%, #e4f3f5 84%, #f7e8f1 100%) !important; }
-.portfolio-shell[data-theme=terang] .section-wrap { background: transparent !important; }
-
-@media (max-width: 640px) {
-  .portfolio-shell .section-wrap { width: 100%; padding-left: 16px; padding-right: 16px; border-radius: 0; }
-  .portfolio-shell .hero { min-height: 0; padding-top: 38px; padding-bottom: 56px; }
-  .portfolio-shell .about-section,
-  .portfolio-shell .projects-section,
-  .portfolio-shell .skills-section,
-  .portfolio-shell .journey-section,
-  .portfolio-shell .contact-section { padding-top: 52px; padding-bottom: 52px; }
-  .portfolio-shell section.section-wrap + section.section-wrap { margin-top: 0; }
+.portfolio-shell .nav-pill {
+  border-color: var(--local-border) !important;
+  background: var(--local-bg) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
 }
-
-/* Monochrome theme: simple black and white across the whole portfolio. */
-.portfolio-shell,
-.portfolio-shell[data-theme=terang] {
-  --local-bg: #0b0b0b;
-  --local-fg: #f7f7f7;
-  --local-muted: #b4b4b4;
-  --local-soft: #858585;
-  --local-surface: #171717;
-  --local-border: #363636;
-  background: #0b0b0b !important;
-  color: #f7f7f7 !important;
+.portfolio-shell .nav-active {
+  border-color: var(--local-border) !important;
+  background: var(--local-surface) !important;
 }
-.portfolio-shell[data-theme=terang] {
-  --local-bg: #ffffff;
-  --local-fg: #111111;
-  --local-muted: #5c5c5c;
-  --local-soft: #7b7b7b;
-  --local-surface: #f2f2f2;
-  --local-border: #d1d1d1;
-  background: #ffffff !important;
-  color: #111111 !important;
+.portfolio-shell :is(.button-glass, .icon-button, .filter-chip, .search-box, .tech-tab, .tech-node) {
+  border-color: var(--local-border) !important;
+  color: var(--local-fg) !important;
+  background: var(--local-surface) !important;
+  box-shadow: none !important;
 }
-.portfolio-shell .hero,
-.portfolio-shell .about-section,
-.portfolio-shell .projects-section,
-.portfolio-shell .skills-section,
-.portfolio-shell .journey-section,
-.portfolio-shell .contact-section,
-.portfolio-shell[data-theme=terang] .section-wrap { background: transparent !important; }
-.portfolio-shell .gradient-text { background: none !important; color: currentColor !important; }
-.portfolio-shell .glass,
-.portfolio-shell .contact-panel,
-.portfolio-shell .project-card,
-.portfolio-shell .about-main,
-.portfolio-shell .about-campus,
-.portfolio-shell .about-focus,
-.portfolio-shell .stat-card,
-.portfolio-shell .skill-group,
-.portfolio-shell .timeline-card,
-.portfolio-shell .contact-links { background: #171717 !important; border-color: #363636 !important; box-shadow: 0 10px 24px rgba(0,0,0,.28) !important; }
-.portfolio-shell[data-theme=terang] .glass,
-.portfolio-shell[data-theme=terang] .contact-panel,
-.portfolio-shell[data-theme=terang] .project-card,
-.portfolio-shell[data-theme=terang] .about-main,
-.portfolio-shell[data-theme=terang] .about-campus,
-.portfolio-shell[data-theme=terang] .about-focus,
-.portfolio-shell[data-theme=terang] .stat-card,
-.portfolio-shell[data-theme=terang] .skill-group,
-.portfolio-shell[data-theme=terang] .timeline-card,
-.portfolio-shell[data-theme=terang] .contact-links { background: #f2f2f2 !important; border-color: #d1d1d1 !important; box-shadow: 0 8px 20px rgba(0,0,0,.1) !important; }
-.portfolio-shell .site-header { background: #111111 !important; border-color: #3a3a3a !important; }
-.portfolio-shell[data-theme=terang] .site-header { background: #ffffff !important; border-color: #d0d0d0 !important; }
-.portfolio-shell .nav-pill { background: #242424 !important; border-color: #444 !important; }
-.portfolio-shell[data-theme=terang] .nav-pill { background: #ededed !important; border-color: #c9c9c9 !important; }
-.portfolio-shell .nav-active { background: #454545 !important; border-color: #666 !important; }
-.portfolio-shell[data-theme=terang] .nav-active { background: #d2d2d2 !important; border-color: #aaa !important; }
-.portfolio-shell .button-primary { background: #f5f5f5 !important; color: #101010 !important; box-shadow: none !important; }
-.portfolio-shell[data-theme=terang] .button-primary { background: #111111 !important; color: #ffffff !important; }
-.portfolio-shell .button-glass,
-.portfolio-shell .icon-button { background: #222222 !important; border-color: #444 !important; }
-.portfolio-shell[data-theme=terang] .button-glass,
-.portfolio-shell[data-theme=terang] .icon-button { background: #eeeeee !important; border-color: #c8c8c8 !important; }
+.portfolio-shell .scroll-progress { background: var(--local-fg) !important; }
+.portfolio-shell :is(.ambient, .bg-grid-pattern, .bg-ornaments, .noise, .cursor-glow) {
+  display: none !important;
+}
+.portfolio-shell .glass::before,
+.portfolio-shell .glow::after { display: none !important; }
+.portfolio-shell :is(.status-dot, .ai-dot) {
+  background: #aaa !important;
+  box-shadow: none !important;
+}
 .portfolio-shell img { filter: grayscale(1) contrast(1.05); }
-.portfolio-shell .profile-photo-wrap::before { filter: grayscale(1) !important; }
 
-/* Hero poster layout: centered portrait with a moving name behind it. */
+/* Hero: transparent portrait centered over the moving name. */
 .portfolio-shell .hero {
   position: relative;
   display: grid;
   grid-template-columns: 1fr;
   place-items: center;
-  min-height: 680px;
+  min-height: 700px;
   overflow: hidden;
 }
 .portfolio-shell .hero::before {
@@ -362,32 +146,25 @@
   top: 50%;
   left: 0;
   width: max-content;
+  color: currentColor;
+  opacity: .12;
   white-space: nowrap;
-  color: rgba(255,255,255,.12);
   font: 800 clamp(92px, 15vw, 220px)/.8 var(--font-display);
   letter-spacing: -8px;
   transform: translate3d(0, -50%, 0);
   animation: hero-name-marquee 28s linear infinite;
   pointer-events: none;
 }
-.portfolio-shell[data-theme=terang] .hero::before { color: rgba(0,0,0,.1); }
-.portfolio-shell .hero-copy {
-  position: absolute;
-  z-index: 4;
-  left: max(28px, calc((100% - 980px) / 2));
-  bottom: 74px;
-  width: min(360px, calc(100% - 56px));
-}
 .portfolio-shell .hero-art {
   z-index: 2;
-  width: min(560px, 78vw);
-  height: 590px;
+  width: min(560px, 84vw);
+  height: 620px;
   grid-column: 1;
   grid-row: 1;
 }
 .portfolio-shell .hero-orb {
-  width: min(390px, 72vw);
-  height: 570px;
+  width: min(430px, 78vw);
+  height: 590px;
   padding: 0;
   border: 0 !important;
   border-radius: 0 !important;
@@ -395,104 +172,60 @@
   box-shadow: none !important;
   transform: none;
 }
-.portfolio-shell .hero-orb .orb-top,
-.portfolio-shell .hero-orb .orb-bottom,
-.portfolio-shell .hero-art .orbit,
-.portfolio-shell .hero-art .note-code,
-.portfolio-shell .hero-art .note-ai,
-.portfolio-shell .hero-art .art-caption { display: none !important; }
+.portfolio-shell .hero-orb.glass {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.portfolio-shell :is(
+  .hero-orb .orb-top, .hero-orb .orb-bottom, .hero-art .orbit,
+  .hero-art .note-code, .hero-art .note-ai, .hero-art .art-caption
+) { display: none !important; }
+.portfolio-shell .profile-photo-wrap::before { display: none !important; }
 .portfolio-shell .hero-orb .profile-photo-wrap {
   width: 100%;
   height: 100%;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.portfolio-shell .hero-orb .profile-photo-wrap::after {
+  display: none !important;
+  background: none !important;
 }
 .portfolio-shell .hero-orb .profile-photo {
   object-fit: contain;
   object-position: center bottom;
 }
-@keyframes hero-name-marquee {
-  from { transform: translate3d(0, -50%, 0); }
-  to { transform: translate3d(-50%, -50%, 0); }
-}
-@media (max-width: 640px) {
-  .portfolio-shell .hero { min-height: 680px; }
-  .portfolio-shell .hero::before { font-size: 96px; letter-spacing: -5px; }
-  .portfolio-shell .hero-art { width: 100%; height: 540px; }
-  .portfolio-shell .hero-orb { width: 86vw; height: 530px; }
-  .portfolio-shell .hero-copy { left: 16px; bottom: 34px; width: calc(100% - 32px); }
-  .portfolio-shell .hero-copy .hero-description,
-  .portfolio-shell .hero-copy .social-links,
-  .portfolio-shell .hero-copy .hero-highlights { display: none; }
-}
-
-/* Final hero cleanup: one original portrait, no brush overlay or orb decoration. */
-.portfolio-shell .profile-photo-wrap::before {
-  display: none !important;
-  background-image: none !important;
-}
-.portfolio-shell .hero-orb {
-  width: min(430px, 78vw);
-  height: 590px;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-.portfolio-shell .hero-orb .profile-photo-wrap {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
 .portfolio-shell .hero-copy {
-  left: 50%;
-  bottom: 30px;
-  width: min(560px, calc(100% - 32px));
-  right: auto;
-  transform: translateX(-50%) !important;
-  text-align: center;
+  position: absolute;
   z-index: 4;
+  right: auto;
+  bottom: 30px;
+  left: 50%;
+  width: min(560px, calc(100% - 32px));
+  text-align: center;
+  transform: translateX(-50%) !important;
 }
-.portfolio-shell .hero-copy .status-pill,
-.portfolio-shell .hero-copy .hero-kicker,
-.portfolio-shell .hero-copy h1,
-.portfolio-shell .hero-copy .hero-description,
-.portfolio-shell .hero-copy .hero-actions,
-.portfolio-shell .hero-copy .social-links,
-.portfolio-shell .hero-copy .hero-highlights {
-  display: none !important;
-}
+.portfolio-shell :is(
+  .hero-copy .status-pill, .hero-copy .hero-kicker, .hero-copy h1,
+  .hero-copy .hero-description, .hero-copy .hero-actions,
+  .hero-copy .social-links, .hero-copy .hero-highlights
+) { display: none !important; }
 .portfolio-shell .hero-copy .role-line {
   justify-content: center;
   margin: 0;
   color: var(--local-fg);
   font-size: clamp(18px, 2.6vw, 28px);
 }
-.portfolio-shell .hero-copy .role-prefix {
-  color: var(--local-muted);
-}
-.portfolio-shell .hero-art {
-  width: min(560px, 84vw);
-  height: 620px;
-}
-.portfolio-shell .hero-orb .profile-photo {
-  filter: grayscale(1) contrast(1.05) !important;
-}
-@media (max-width: 640px) {
-  .portfolio-shell .hero { min-height: 700px; }
-  .portfolio-shell .hero-art { width: 100%; height: 570px; }
-  .portfolio-shell .hero-orb { width: 88vw; height: 560px; }
-  .portfolio-shell .hero-copy { bottom: 30px; }
+.portfolio-shell .hero-copy .role-prefix { color: var(--local-muted); }
+@keyframes hero-name-marquee {
+  from { transform: translate3d(0, -50%, 0); }
+  to { transform: translate3d(-50%, -50%, 0); }
 }
 
-/* Remove the decorative blue circular lines at the page edges. */
-.portfolio-shell .bg-ornaments,
-.portfolio-shell .ornament-ring {
-  display: none !important;
-}
-
-/* Slide 02 / About: editorial black-and-white layout inspired by the reference. */
+/* Slide 02 / About: large title and description in an editorial layout. */
 .portfolio-shell .about-section {
   min-height: 760px;
   display: grid;
@@ -502,9 +235,7 @@
   padding-top: 150px;
   padding-bottom: 110px;
 }
-.portfolio-shell .about-section > .section-heading {
-  display: none;
-}
+.portfolio-shell .about-section > .section-heading { display: none; }
 .portfolio-shell .about-section::before {
   content: "ABOUT";
   grid-column: 1;
@@ -529,23 +260,17 @@
   align-self: center;
   display: block;
 }
-.portfolio-shell .about-hud > div:first-child {
-  display: block;
-}
+.portfolio-shell .about-hud > div:first-child { display: block; }
 .portfolio-shell .about-core {
   padding: 0;
   border: 0 !important;
-  border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
-.portfolio-shell .about-core .hud-header,
-.portfolio-shell .about-core h3,
-.portfolio-shell .about-core .about-telemetry,
-.portfolio-shell .about-core .about-core-foot,
-.portfolio-shell .about-focus-hud {
-  display: none !important;
-}
+.portfolio-shell :is(
+  .about-core .hud-header, .about-core h3, .about-core .about-telemetry,
+  .about-core .about-core-foot, .about-focus-hud
+) { display: none !important; }
 .portfolio-shell .about-core p {
   max-width: 470px;
   margin: 0;
@@ -553,23 +278,27 @@
   font-size: clamp(14px, 1.55vw, 18px);
   line-height: 1.65;
 }
-.portfolio-shell .about-core p::before {
-  content: "\201C";
-}
-.portfolio-shell .about-core p::after {
-  content: "\201D";
-}
-.portfolio-shell .about-section,
-.portfolio-shell .about-section * {
-  border-color: var(--local-border) !important;
-}
-.portfolio-shell {
-  filter: grayscale(1);
+.portfolio-shell .about-core p::before { content: "\201C"; }
+.portfolio-shell .about-core p::after { content: "\201D"; }
+
+@media (max-width: 900px) {
+  .portfolio-shell .site-header { width: calc(100% - 24px); }
 }
 @media (max-width: 640px) {
+  .portfolio-shell .site-header {
+    top: 8px;
+    width: calc(100% - 20px);
+    height: 54px;
+    margin: 8px auto 0 !important;
+    border-radius: 22px;
+  }
+  .portfolio-shell .hero { min-height: 700px; }
+  .portfolio-shell .hero::before { font-size: 96px; letter-spacing: -5px; }
+  .portfolio-shell .hero-art { width: 100%; height: 570px; }
+  .portfolio-shell .hero-orb { width: 88vw; height: 560px; }
+  .portfolio-shell .hero-copy { bottom: 30px; }
   .portfolio-shell .about-section {
     min-height: 660px;
-    display: grid;
     grid-template-columns: 1fr;
     row-gap: 34px;
     padding-top: 100px;
@@ -577,103 +306,17 @@
   }
   .portfolio-shell .about-section::before,
   .portfolio-shell .about-section::after,
-  .portfolio-shell .about-hud {
-    grid-column: 1;
-  }
+  .portfolio-shell .about-hud { grid-column: 1; }
   .portfolio-shell .about-section::before { grid-row: 1; font-size: 78px; }
   .portfolio-shell .about-section::after { grid-row: 2; margin-top: 0; font-size: 72px; }
   .portfolio-shell .about-hud { grid-row: 3; }
   .portfolio-shell .about-core p { font-size: 14px; }
 }
-
-/* One consistent monochrome system for every section and interactive state. */
-.portfolio-shell {
-  --local-accent: #fff;
-  --local-border: #383838;
-  --local-surface: #171717;
-  background: #0b0b0b !important;
-  color: #f5f5f5 !important;
-}
-.portfolio-shell[data-theme="terang"] {
-  --local-bg: #fff;
-  --local-fg: #111;
-  --local-muted: #555;
-  --local-soft: #777;
-  --local-surface: #f2f2f2;
-  --local-border: #d3d3d3;
-  background: #fff !important;
-  color: #111 !important;
-}
-.portfolio-shell :is(
-  .hero, .about-section, .projects-section, .skills-section,
-  .journey-section, .contact-section, .section-wrap
-) {
-  background-color: transparent !important;
-}
-.portfolio-shell :is(
-  .glass, .project-card, .about-core, .about-focus-hud, .tech-console,
-  .skill-group, .timeline-card, .contact-panel, .contact-links,
-  .projects-more, .mac-project-window, .search-box, .filter-chip,
-  .tech-tab, .tech-node, .button-glass
-) {
-  border-color: var(--local-border) !important;
-  box-shadow: none !important;
-}
-.portfolio-shell :is(
-  .glass, .project-card, .about-core, .about-focus-hud, .tech-console,
-  .skill-group, .timeline-card, .contact-panel, .contact-links,
-  .projects-more, .mac-project-window
-) {
-  background: var(--local-surface) !important;
-}
-.portfolio-shell :is(.gradient-text, .button-primary, .nav-active, .nav-pill a.active) {
-  color: var(--local-fg) !important;
-  background: var(--local-surface) !important;
-  border-color: var(--local-border) !important;
-  box-shadow: none !important;
-}
-.portfolio-shell .gradient-text {
-  -webkit-text-fill-color: currentColor !important;
-}
-.portfolio-shell :is(
-  .status-dot, .ai-dot, .hud-badge, .hud-tag, .focus-icon,
-  .tech-node-icon, .tech-node-pulse, .language-dot, .project-count span,
-  .project-meta span svg, .featured-label, .section-divider span,
-  .scroll-cue svg, .timeline-dot, .contact-links .contact-card > span,
-  .achievement-icon, .button-primary svg
-) {
-  color: var(--local-fg) !important;
-  border-color: var(--local-border) !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-}
-.portfolio-shell :is(.status-dot, .ai-dot) {
-  background: #aaa !important;
-}
-.portfolio-shell .button-primary {
-  background: #f5f5f5 !important;
-  color: #111 !important;
-}
-.portfolio-shell[data-theme="terang"] .button-primary {
-  background: #111 !important;
-  color: #fff !important;
-}
-.portfolio-shell .scroll-progress {
-  background: var(--local-fg) !important;
-}
-.portfolio-shell .glass::before,
-.portfolio-shell .glow::after,
-.portfolio-shell .ambient,
-.portfolio-shell .bg-grid-pattern,
-.portfolio-shell .noise {
-  display: none !important;
-}
-.portfolio-shell[data-theme="terang"] :is(
-  .site-header, .nav-pill, .glass, .project-card, .about-core,
-  .about-focus-hud, .tech-console, .skill-group, .timeline-card,
-  .contact-panel, .contact-links, .projects-more, .mac-project-window
-) {
-  background: var(--local-surface) !important;
-  border-color: var(--local-border) !important;
-  box-shadow: none !important;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .theme-ripple { display: none !important; }
 }
