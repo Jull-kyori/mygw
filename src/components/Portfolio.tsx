@@ -496,7 +496,7 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
         </Glass></motion.div>
       </motion.div></section>
 
-    <div className="portfolio-ticker" aria-label="Fokus: produk digital, web, AI, dan IoT"><div aria-hidden="true"><span className="ticker-group">PRODUK DIGITAL <i>✳</i> WEB FULL STACK <i>✳</i> AI & DATA <i>✳</i> INTERNET OF THINGS <i>✳</i></span><span className="ticker-group">PRODUK DIGITAL <i>✳</i> WEB FULL STACK <i>✳</i> AI & DATA <i>✳</i> INTERNET OF THINGS <i>✳</i></span></div></div>
+    <div className="portfolio-ticker" aria-label="Fokus: produk digital, web, AI, dan IoT"><div aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <span className="ticker-group" key={index}>PRODUK DIGITAL <i>✳</i> WEB FULL STACK <i>✳</i> AI & DATA <i>✳</i> INTERNET OF THINGS <i>✳</i></span>)}</div></div>
 
     <div className="section-divider" aria-hidden="true"><i /><span>✦</span><i /></div>
 

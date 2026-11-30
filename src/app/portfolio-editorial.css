@@ -72,13 +72,13 @@ body { background: #f2f2f2; }
   grid-template-columns: 1fr;
   place-items: center;
   width: 100%;
-  min-height: min(620px, calc(100svh - 88px));
+  min-height: min(740px, calc(100svh - 48px));
   padding: 38px max(24px, calc((100vw - 1180px) / 2)) 0;
   overflow: hidden;
   background: #f2f2f2 !important;
 }
 .portfolio-shell .hero::before {
-  content: "FULL STACK DEVELOPER   ·   FULL STACK DEVELOPER   ·   ";
+  content: "FULL STACK DEVELOPER          FULL STACK DEVELOPER          ";
   position: absolute;
   z-index: 0;
   top: 53%;
@@ -87,7 +87,7 @@ body { background: #f2f2f2; }
   color: #111;
   opacity: 1;
   white-space: nowrap;
-  font: 900 clamp(92px, 15vw, 220px)/.8 var(--font-display);
+  font: 900 clamp(110px, 17vw, 250px)/.82 var(--font-display);
   letter-spacing: -.075em;
   transform: translateY(-50%);
   animation: editorial-marquee 28s linear infinite;
@@ -264,7 +264,7 @@ body { background: #f2f2f2; }
 .portfolio-shell .portfolio-ticker > div { display: flex; width: max-content; animation: ticker-scroll 26s linear infinite; font-size: 11px; font-weight: 650; letter-spacing: .16em; will-change: transform; }
 .portfolio-shell .portfolio-ticker .ticker-group { display: flex; flex: none; align-items: center; padding-right: 24px; }
 .portfolio-shell .portfolio-ticker i { padding: 0 24px; color: #999; font-style: normal; }
-@keyframes ticker-scroll { to { transform: translateX(-50%); } }
+@keyframes ticker-scroll { to { transform: translateX(-25%); } }
 .portfolio-shell .projects-section { width: min(1180px, calc(100% - 48px)); min-height: 0; padding-top: 52px; padding-bottom: 54px; }
 .portfolio-shell .project-heading .section-heading { margin-bottom: 0; }
 .portfolio-shell .project-heading .section-heading .eyebrow { margin-bottom: 10px; }
@@ -351,10 +351,10 @@ body { background: #f2f2f2; }
   .portfolio-shell .site-header .menu-toggle { display: grid; }
   .portfolio-shell .nav-pill { display: none; top: 52px; left: auto; right: 0; transform: none; position: absolute; flex-wrap: wrap; justify-content: center; padding: 8px; border: 1px solid #ddd; border-radius: 12px; background: #fff; }
   .portfolio-shell .nav-pill.nav-open { display: flex; }
-  .portfolio-shell .hero { min-height: 600px; padding: 68px 18px 0; }
+  .portfolio-shell .hero { min-height: 680px; padding: 68px 18px 0; }
   .portfolio-shell .hero-copy { top: 20px; left: 20px; width: calc(100% - 40px); }
   .portfolio-shell .hero-art { width: min(100%, 580px); height: 560px; min-height: 0; margin-bottom: -36px; transform: none; }
-  .portfolio-shell .hero::before { font-size: clamp(68px, 17vw, 112px); }
+  .portfolio-shell .hero::before { font-size: clamp(76px, 19vw, 126px); }
   .portfolio-shell .scroll-cue { right: 20px; bottom: 18px; }
   .portfolio-shell .about-section { grid-template-columns: 1fr; min-height: 570px; row-gap: 32px; padding: 82px 24px; }
   .portfolio-shell .editorial-section-index { top: 24px; right: 24px; }
