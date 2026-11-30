@@ -5,7 +5,7 @@
 
 /* ── Variabel tambahan liquid glass ── */
 :root {
-  --glass-blur: 28px;
+  --glass-blur: 18px;
   --glass-saturate: 180%;
   --glass-bg: rgba(255,255,255,.068);
   --glass-border: rgba(255,255,255,.14);
@@ -78,8 +78,8 @@
    NAVBAR — Liquid glass pill
    ============================================================ */
 .nav-pill {
-  backdrop-filter: blur(32px) saturate(200%) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.06) !important;
+  backdrop-filter: blur(20px) saturate(170%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(170%) brightness(1.06) !important;
   background: rgba(255,255,255,.055) !important;
   border: 1px solid rgba(255,255,255,.18) !important;
   box-shadow:
@@ -125,16 +125,15 @@
 .project-card {
   background: rgba(255,255,255,.055) !important;
   border: 1px solid rgba(255,255,255,.10) !important;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
   box-shadow:
     0 12px 40px rgba(0,0,0,.14),
     0 1px 0 rgba(255,255,255,.12) inset;
   transition:
     transform .32s cubic-bezier(.22,1,.36,1),
     border-color .28s,
-    box-shadow .28s,
-    backdrop-filter .28s;
+    box-shadow .28s;
 }
 
 .portfolio-shell[data-theme=terang] .project-card {
@@ -150,7 +149,7 @@
     0 24px 60px rgba(0,0,0,.22),
     0 1px 0 rgba(255,255,255,.18) inset,
     0 0 0 1px rgba(185,162,255,.18) !important;
-  backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(165%);
 }
 
 /* Efek kilau hover — cahaya bergerak dari atas */

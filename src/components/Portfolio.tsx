@@ -24,7 +24,8 @@ function StarField({ reduced }: { reduced: boolean }) {
     const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
     resize();
     window.addEventListener('resize', resize, { passive: true });
-    const count = Math.min(Math.floor(window.innerWidth * 0.045), 90);
+    // Keep the decorative layer cheap on high-resolution screens.
+    const count = Math.min(Math.floor(window.innerWidth * 0.028), 60);
     type Star = { x: number; y: number; r: number; o: number; speed: number; twinkle: number; phase: number };
     const stars: Star[] = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth,
@@ -267,7 +268,6 @@ function SectionHeading({ eyebrow, title, copy, direction = 'up' }: { eyebrow: s
 
 function ProjectCard({ project, onOpen, index, dimmed = false }: { project: Project; onOpen: (project: Project) => void; index: number; dimmed?: boolean }) {
   const pointer = usePointerGlow();
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
   const [preview, setPreview] = useState<CodePreview | null | undefined>(() => previewCache.get(project.name));
   const hoverTimer = useRef<number | null>(null);
@@ -300,16 +300,17 @@ function ProjectCard({ project, onOpen, index, dimmed = false }: { project: Proj
     }, 130);
   };
 
-  const handleLeave = () => {
+  const handleLeave = (event: React.MouseEvent<HTMLElement>) => {
     if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
     setHovered(false);
-    setTilt({ x: 0, y: 0 });
+    event.currentTarget.style.removeProperty('--tilt-x');
+    event.currentTarget.style.removeProperty('--tilt-y');
   };
 
   return <motion.article layout layoutId={`project-${project.id}`} variants={cardVariant} initial={reduceMotion ? false : 'hidden'} whileInView={reduceMotion ? undefined : 'show'} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.9, ease: waveEase, delay: reduceMotion ? 0 : Math.min(index * 0.08, 0.32) }} className={`project-card glass glow ${featured ? 'featured-card' : ''} ${dimmed ? 'project-dimmed' : ''}`} {...pointer}
     onMouseEnter={handleEnter}
-    onMouseMove={(event) => { pointer.onPointerMove(event); if (reduceMotion) return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; setTilt({ x: y * -5, y: x * 6 }); event.currentTarget.style.setProperty('--px', `${x * 12}px`); event.currentTarget.style.setProperty('--py', `${y * 8}px`); }}
-    onMouseLeave={handleLeave} style={{ transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
+    onMouseMove={(event) => { pointer.onPointerMove(event); if (reduceMotion) return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; event.currentTarget.style.setProperty('--tilt-x', `${y * -5}deg`); event.currentTarget.style.setProperty('--tilt-y', `${x * 6}deg`); event.currentTarget.style.setProperty('--px', `${x * 12}px`); event.currentTarget.style.setProperty('--py', `${y * 8}px`); }}
+    onMouseLeave={handleLeave} style={{ transform: 'perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))' }}>
     <button className="card-open" onClick={() => onOpen(project)} aria-label={`Lihat detail ${name}`}><span className="project-index">{String(index + 1).padStart(2, '0')} / PROYEK</span><span className="card-arrow"><ArrowUpRight size={18} /></span>
       {featured && <span className="featured-label"><Sparkles size={12} /> Pilihan</span>}
       <h3>{name}</h3>{description && <p>{description}</p>}
@@ -411,7 +412,10 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     const updateClock = () => setWibTime(new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date()));
     updateClock();
     const clockTimer = window.setInterval(updateClock, 30000);
-    const onScroll = () => setShowTop(window.scrollY > 420);
+    const onScroll = () => {
+      const next = window.scrollY > 420;
+      setShowTop((current) => current === next ? current : next);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { window.clearInterval(clockTimer); window.removeEventListener('scroll', onScroll); };
   }, []);
