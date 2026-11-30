@@ -117,6 +117,8 @@
 /* Foto profil pada kartu hero. */
 .profile-photo-wrap{position:relative;isolation:isolate;flex:1;min-height:0;width:100%;overflow:hidden;padding:0!important;border:1px solid rgba(226,216,255,.24);border-radius:22px;background:linear-gradient(145deg,rgba(210,194,255,.2),rgba(72,83,119,.24));box-shadow:0 16px 38px rgba(8,9,20,.24),inset 0 1px 0 rgba(255,255,255,.18);font-size:0;letter-spacing:0;text-align:initial}
 .profile-photo-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,15,28,.02) 50%,rgba(13,15,28,.25)),linear-gradient(120deg,rgba(255,255,255,.1),transparent 40%);}
+.profile-photo-wrap:before{content:"SPIDER MODE";position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding-top:132px;color:#fff;font:700 10px var(--font-display);letter-spacing:2px;text-shadow:0 2px 8px #071426;background:linear-gradient(180deg,rgba(218,28,43,.86) 0 46%,rgba(25,42,119,.9) 46% 100%),repeating-radial-gradient(circle at 50% 34%,transparent 0 18px,rgba(255,255,255,.55) 19px 20px,transparent 21px 35px);background-blend-mode:normal,screen;opacity:0;transform:scale(1.04);transition:opacity .24s,transform .24s;pointer-events:none;mix-blend-mode:normal}
+.profile-photo-wrap:hover:before{opacity:.9;transform:scale(1)}
 .profile-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:brightness(1.12) contrast(1.04) saturate(.88);}
 .portfolio-shell[data-theme=terang] .profile-photo-wrap{border-color:rgba(115,96,160,.24);box-shadow:0 16px 38px rgba(73,63,103,.16),inset 0 1px 0 rgba(255,255,255,.55)}
 @media(max-width:640px){.profile-photo-wrap{border-radius:19px}.profile-photo{object-position:center 36%}}
