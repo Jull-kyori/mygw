@@ -111,6 +111,18 @@ body { background: #f2f2f2; }
 .portfolio-shell .hero-copy .role-line { height: auto; margin: 0; font-size: 14px; }
 .portfolio-shell .hero-copy .role-prefix { display: none; }
 .portfolio-shell .hero-copy .role-value { color: #111; opacity: 1; }
+.portfolio-shell .hero-copy::after {
+  content: "Building thoughtful digital experiences.";
+  position: absolute;
+  top: clamp(420px, calc(100svh - 190px), 560px);
+  left: 0;
+  width: min(260px, 38vw);
+  color: #333;
+  font: 600 12px/1.6 Arial, "Helvetica Neue", sans-serif;
+  letter-spacing: .015em;
+  animation: hero-intro-in .65s cubic-bezier(.22, 1, .36, 1) .18s both;
+  pointer-events: none;
+}
 .portfolio-shell .hero-art {
   z-index: 2;
   grid-column: 1;
@@ -156,10 +168,13 @@ body { background: #f2f2f2; }
 .portfolio-shell .hero-orb::after { display: none !important; }
 .portfolio-shell .profile-photo-wrap::before,
 .portfolio-shell .profile-photo-wrap::after { display: none !important; }
-.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.2); transform-origin: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; filter: grayscale(1) contrast(1.06) !important; }
+.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; translate: var(--hero-parallax-x, 0px) calc(var(--hero-parallax-y, 0px) + 24px); transition: translate 520ms cubic-bezier(.22, 1, .36, 1); will-change: translate; transform: scale(1.2); transform-origin: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; filter: grayscale(1) contrast(1.06) !important; }
+@media (prefers-reduced-motion: reduce) { .portfolio-shell .hero-orb .profile-photo { transition: none; } }
 .portfolio-shell .scroll-cue { right: max(24px, calc((100vw - 1180px) / 2)); bottom: 24px; left: auto; color: #111; }
 .portfolio-shell .scroll-cue svg { color: #111; }
 @keyframes editorial-marquee { to { transform: translate(-50%, -50%); } }
+@keyframes hero-intro-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .portfolio-shell .hero-copy::after { animation: none; } }
 
 /* About is a full-bleed dark interlude. */
 .portfolio-shell .about-section {
@@ -265,39 +280,84 @@ body { background: #f2f2f2; }
 .portfolio-shell .portfolio-ticker .ticker-group { display: flex; flex: none; align-items: center; padding-right: 24px; }
 .portfolio-shell .portfolio-ticker i { padding: 0 24px; color: #999; font-style: normal; }
 @keyframes ticker-scroll { to { transform: translateX(-25%); } }
-.portfolio-shell .projects-section { width: min(1180px, calc(100% - 48px)); min-height: 0; padding-top: 52px; padding-bottom: 54px; }
-.portfolio-shell .project-heading .section-heading { margin-bottom: 0; }
-.portfolio-shell .project-heading .section-heading .eyebrow { margin-bottom: 10px; }
-.portfolio-shell .project-heading .section-heading h2 { max-width: 900px; margin: 0; font-family: Arial, "Helvetica Neue", sans-serif; font-size: clamp(48px, 6vw, 82px); font-weight: 900; letter-spacing: -.075em; line-height: .94; }
+.portfolio-shell .projects-section { width: 100%; max-width: none; min-height: 0; padding: 38px clamp(18px, 2vw, 32px) 48px; }
+.portfolio-shell .project-heading { align-items: center; gap: 32px; padding-bottom: 28px; border: 0; }
+.portfolio-shell .project-heading .section-heading { max-width: 760px; margin-bottom: 0; }
+.portfolio-shell .project-heading .section-heading .eyebrow { display: none; }
+.portfolio-shell .project-heading .section-heading h2 { max-width: 760px; margin: 0; font: 850 clamp(38px, 4.5vw, 58px)/.94 Arial, "Helvetica Neue", sans-serif; letter-spacing: -.06em; }
 .portfolio-shell .project-heading .section-heading h2 br { display: none; }
 .portfolio-shell .project-heading .section-heading h2 .gradient-text { background: none; color: #777; -webkit-text-fill-color: #777; }
-.portfolio-shell .project-heading .section-heading p { max-width: 420px; margin-top: 10px; color: #595959; line-height: 1.5; }
-.portfolio-shell .project-count span { color: #111; }
-.portfolio-shell .mac-project-window { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.portfolio-shell .project-heading .section-heading p { max-width: 390px; margin-top: 9px; color: #555; font-size: 13px; line-height: 1.45; }
+.portfolio-shell .project-count { display: none; }
+.portfolio-shell .projects-contact-orb { display: grid; flex: 0 0 116px; width: 116px; height: 116px; place-content: center; justify-items: center; gap: 3px; border: 1px solid #cfcfcf; border-radius: 50%; color: #111; font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; transition: background .25s ease, color .25s ease, transform .25s ease; }
+.portfolio-shell .projects-contact-orb:hover { transform: rotate(-7deg); background: #111; color: #fff; }
+.portfolio-shell .projects-contact-orb svg { margin-top: 2px; }
+.portfolio-shell .mac-project-window { padding-top: 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .portfolio-shell .mac-window-titlebar { display: none; }
-.portfolio-shell .project-tools { margin: 22px 0 16px; }
-.portfolio-shell .search-box { border: 0; border-bottom: 1px solid #aaa; border-radius: 0; background: transparent; }
-.portfolio-shell .filter-list { gap: 18px; }
-.portfolio-shell .filter-chip { padding: 8px 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; color: #666; }
-.portfolio-shell .filter-chip:hover,.portfolio-shell .filter-chip.selected { border-color: #111; background: transparent; color: #111; }
-.portfolio-shell .works-carousel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.portfolio-shell .projects-subheading { margin: 8px 0 10px; color: #555; font-size: 9px; letter-spacing: .14em; }
+.portfolio-shell .project-tools { align-items: center; margin: 24px 0 28px; }
+.portfolio-shell .search-box { width: 240px; min-width: 200px; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.portfolio-shell .filter-list { gap: 0; }
+.portfolio-shell .filter-chip { position: relative; padding: 8px 12px; border: 0; border-radius: 0; background: transparent; color: #777; font-size: 11px; }
+.portfolio-shell .filter-chip + .filter-chip::before { position: absolute; left: 0; color: #aaa; content: "/"; transform: translateX(-1px); }
+.portfolio-shell .filter-chip:hover,.portfolio-shell .filter-chip.selected { border: 0; background: transparent; color: #111; }
+.portfolio-shell .filter-chip.selected { font-weight: 700; }
+.portfolio-shell .filter-chip.selected::after { position: absolute; right: 12px; bottom: 1px; left: 12px; height: 1px; background: #111; content: ""; transform: scaleX(1); transform-origin: left; }
+.portfolio-shell .works-carousel-head { margin-bottom: 12px; }
+.portfolio-shell .projects-subheading { display: block; color: #555; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
 .portfolio-shell .works-carousel-controls { display: flex; gap: 7px; }
-.portfolio-shell .works-carousel-controls button { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #111; cursor: pointer; transition: background .2s, color .2s; }
-.portfolio-shell .works-carousel-controls button:hover { background: #111; color: #fff; }
-.portfolio-shell .featured-bento-grid.works-carousel { display: flex; gap: 16px; overflow-x: auto; padding: 8px 2px 24px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #999 transparent; }
-.portfolio-shell .mac-project-window .featured-bento-grid.works-carousel > .project-card { position: relative; flex: 0 0 clamp(280px, 34vw, 410px); min-height: 305px; scroll-snap-align: start; overflow: hidden; border: 1px solid #d7d7d4 !important; border-radius: 3px !important; background: #f7f7f5 !important; box-shadow: none !important; backdrop-filter: none !important; }
+.portfolio-shell .works-carousel-controls button { width: 30px; height: 30px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.portfolio-shell .featured-bento-grid.works-carousel { display: flex; gap: 24px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #aaa transparent; }
+.portfolio-shell .mac-project-window .featured-bento-grid.works-carousel > .project-card {
+  box-sizing: border-box;
+  position: relative;
+  flex: 0 0 clamp(300px, 31vw, 440px);
+  min-height: 0;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transition: transform .25s ease;
+}
 .portfolio-shell .mac-project-window .featured-bento-grid.works-carousel > .project-card::before,
 .portfolio-shell .mac-project-window .featured-bento-grid.works-carousel > .project-card::after { display: none !important; }
-.portfolio-shell .works-carousel .project-card:hover { transform: translateY(-3px); border-color: #777 !important; box-shadow: 0 10px 24px rgb(0 0 0 / 6%) !important; }
-.portfolio-shell .works-carousel .project-card h3 { font-size: 20px; font-weight: 600; letter-spacing: -.035em; }
-.portfolio-shell .works-carousel .project-card p { color: #555; }
-.portfolio-shell .works-carousel .project-index { color: #777; }
-.portfolio-shell .works-carousel .featured-label { color: #555; }
+.portfolio-shell .works-carousel .card-open { position: relative; box-sizing: border-box; display: flex; width: 100%; min-width: 0; min-height: 0; flex-direction: column; align-items: stretch; overflow: hidden; padding: 0 0 10px; text-align: left; }
+.portfolio-shell .works-carousel .project-visual { position: relative; display: block; flex: 0 0 auto; align-self: stretch; width: 100%; min-width: 0; aspect-ratio: 1.42; overflow: hidden; border-radius: 14px; background: #fff; }
+.portfolio-shell .works-carousel .project-visual > img { position: absolute; inset: 0; display: block; width: 100%; max-width: none; height: 100%; object-fit: contain; object-position: center; border-radius: inherit; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.portfolio-shell .works-carousel .project-visual-art { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.portfolio-shell .works-carousel .project-card:hover .project-visual > img,
+.portfolio-shell .works-carousel .project-card:hover .project-visual-art { transform: scale(1.025); }
+.portfolio-shell .works-carousel .project-index { position: absolute; z-index: 2; top: 12px; left: 14px; display: block !important; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.06em; text-shadow: 0 1px 8px rgb(0 0 0 / 30%); }
+.portfolio-shell .works-carousel .card-arrow { top: auto; right: 12px; bottom: 12px; z-index: 2; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #111; color: #fff; }
+.portfolio-shell .works-carousel .project-visual-art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(135deg, #d8d8d6, #b9b9b6); color: #171717; }
+.portfolio-shell .works-carousel .project-visual-art::before,.portfolio-shell .works-carousel .project-visual-art::after { position: absolute; content: ""; border: 1px solid rgb(0 0 0 / 20%); transform: rotate(-15deg); }
+.portfolio-shell .works-carousel .project-visual-art::before { width: 72%; height: 130%; }
+.portfolio-shell .works-carousel .project-visual-art::after { width: 44%; height: 160%; transform: rotate(24deg); }
+.portfolio-shell .works-carousel .project-visual-art i { z-index: 1; font: 900 clamp(70px, 11vw, 150px)/.8 Arial,sans-serif; letter-spacing: -.1em; font-style: normal; opacity: .88; }
+.portfolio-shell .works-carousel .project-visual-art b { position: absolute; z-index: 1; right: 16px; bottom: 14px; font-size: 10px; letter-spacing: .16em; }
+.portfolio-shell .works-carousel .project-visual-art > span { position: absolute; width: 34%; aspect-ratio: 1; border: 1px solid rgb(0 0 0 / 18%); border-radius: 50%; }
+.portfolio-shell .works-carousel .visual-1 { background: linear-gradient(135deg, #c7c7c5, #ededeb 48%, #a6a6a3); }
+.portfolio-shell .works-carousel .visual-2 { background: linear-gradient(135deg, #aaa, #dededb 55%, #c1c1be); }
+.portfolio-shell .works-carousel .project-card h3 { width: 100%; min-width: 0; margin-top: 14px; overflow-wrap: anywhere; color: #171717; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; transition: color .35s cubic-bezier(.2,.7,.2,1), transform .35s cubic-bezier(.2,.7,.2,1); }
+.portfolio-shell .works-carousel .project-card p { width: 100%; max-width: 100%; min-width: 0; min-height: 34px; overflow-wrap: anywhere; color: #666; font-size: 12px; line-height: 1.45; }
+.portfolio-shell .works-carousel .featured-label { display: none !important; }
+.portfolio-shell .works-carousel .project-meta { gap: 11px; margin-top: 13px; color: #555; font-size: 10px; }
+.portfolio-shell .works-carousel .project-meta span:nth-child(n + 2) { display: none; }
 .portfolio-shell .works-carousel .featured-label svg,.portfolio-shell .works-carousel .project-meta span svg { color: #666; }
 .portfolio-shell .works-carousel .language-dot { background: #666 !important; }
-.portfolio-shell .works-carousel .card-actions { border-color: #d7d7d4; background: #f7f7f5; }
-.portfolio-shell .works-carousel .card-arrow { color: #111; }
+.portfolio-shell .works-carousel .card-arrow { transition: transform .2s ease; }
+.portfolio-shell .works-carousel .project-card:hover { box-shadow: none !important; }
+.portfolio-shell .works-carousel .project-card:hover h3 { color: #000 !important; transform: translateY(-1px); }
+.portfolio-shell .works-carousel .project-card.project-dimmed:hover { opacity: 1; filter: none; }
+.portfolio-shell .works-carousel .project-card:hover .card-arrow { transform: translate(2px, -2px); }
+.portfolio-shell .works-carousel .project-hover-preview { display: none !important; }
+.portfolio-shell .works-carousel .card-actions { height: 40px; padding: 0; border: 0; background: transparent; }
+.portfolio-shell .works-carousel .card-actions a { color: #555; font-size: 9px; }
+.portfolio-shell .works-carousel .card-actions a:hover { color: #111; }
+.portfolio-shell .project-footnote { display: none; }
+.portfolio-shell .search-box kbd { display: none; }
 
 /* Work process: interactive, high-contrast split panel. */
 .portfolio-shell .skills-section, .portfolio-shell .journey-section { display: none !important; }
@@ -369,11 +429,16 @@ body { background: #f2f2f2; }
   .portfolio-shell .education-points { gap: 10px; }
   .portfolio-shell .education-points button span { font-size: 7px; }
   .portfolio-shell .about-slide-controls { grid-column: 1; grid-row: 4; }
-  .portfolio-shell .projects-section, .portfolio-shell .contact-section { width: calc(100% - 36px); }
+  .portfolio-shell .projects-section { width: 100%; padding-right: 14px; padding-left: 14px; }
+  .portfolio-shell .contact-section { width: calc(100% - 36px); }
   .portfolio-shell .project-heading .section-heading h2 { font-size: clamp(38px, 10vw, 58px); }
+  .portfolio-shell .project-heading { gap: 14px; padding-bottom: 20px; }
+  .portfolio-shell .project-heading .section-heading { max-width: 100%; }
+  .portfolio-shell .projects-contact-orb { flex-basis: 78px; width: 78px; height: 78px; font-size: 9px; }
   .portfolio-shell .project-tools { align-items: stretch; flex-direction: column-reverse; }
   .portfolio-shell .search-box { width: 100%; }
   .portfolio-shell .works-carousel .project-card { flex-basis: min(82vw, 360px); }
+  .portfolio-shell .mac-project-window .featured-bento-grid.works-carousel > .project-card { flex-basis: min(84vw, 380px); min-height: 0; }
   .portfolio-shell .projects-section { min-height: 0; padding-top: 42px; padding-bottom: 42px; }
   .portfolio-shell .process-section { grid-template-columns: 1fr; gap: 24px; min-height: 0; padding: 72px 24px; }
   .portfolio-shell .process-layout { grid-template-columns: 1fr; gap: 14px; }
