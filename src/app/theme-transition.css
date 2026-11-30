@@ -239,3 +239,43 @@
   -webkit-mask-composite: source-over;
   mask-composite: add;
 }
+
+/* Compact layout + solid color bands for a lighter page. */
+.portfolio-shell { background: #0d111c !important; }
+.portfolio-shell .section-wrap {
+  width: min(980px, calc(100% - 32px));
+  border-radius: 20px;
+  padding-left: 28px;
+  padding-right: 28px;
+  overflow: hidden;
+}
+.portfolio-shell .hero { min-height: 570px; padding-top: 52px; padding-bottom: 74px; background: #111827; }
+.portfolio-shell .about-section { padding-top: 68px; padding-bottom: 68px; background: #172554; }
+.portfolio-shell .projects-section { padding-top: 72px; padding-bottom: 68px; background: #1f2937; }
+.portfolio-shell .skills-section { padding-top: 72px; padding-bottom: 68px; background: #1e1b4b; }
+.portfolio-shell .journey-section { padding-top: 72px; padding-bottom: 68px; background: #123044; }
+.portfolio-shell .contact-section { padding-top: 68px; padding-bottom: 68px; background: #3b1d3d; }
+.portfolio-shell section.section-wrap + section.section-wrap { margin-top: 16px; }
+.portfolio-shell .section-heading { margin-bottom: 28px; }
+.portfolio-shell .project-heading .section-heading { margin-bottom: 28px; }
+.portfolio-shell .glass { box-shadow: 0 10px 24px rgba(0,0,0,.16) !important; }
+.portfolio-shell .site-header { box-shadow: 0 10px 24px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.04) inset; }
+
+.portfolio-shell[data-theme=terang] { background: #e9ecf3 !important; }
+.portfolio-shell[data-theme=terang] .hero { background: #e8eefc; }
+.portfolio-shell[data-theme=terang] .about-section { background: #e6edff; }
+.portfolio-shell[data-theme=terang] .projects-section { background: #edf1f5; }
+.portfolio-shell[data-theme=terang] .skills-section { background: #eeeaff; }
+.portfolio-shell[data-theme=terang] .journey-section { background: #e4f3f5; }
+.portfolio-shell[data-theme=terang] .contact-section { background: #f7e8f1; }
+
+@media (max-width: 640px) {
+  .portfolio-shell .section-wrap { width: calc(100% - 16px); padding-left: 16px; padding-right: 16px; border-radius: 16px; }
+  .portfolio-shell .hero { min-height: 0; padding-top: 38px; padding-bottom: 56px; }
+  .portfolio-shell .about-section,
+  .portfolio-shell .projects-section,
+  .portfolio-shell .skills-section,
+  .portfolio-shell .journey-section,
+  .portfolio-shell .contact-section { padding-top: 52px; padding-bottom: 52px; }
+  .portfolio-shell section.section-wrap + section.section-wrap { margin-top: 10px; }
+}
