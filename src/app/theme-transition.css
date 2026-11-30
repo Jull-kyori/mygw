@@ -213,3 +213,29 @@
 @media (max-width: 640px) {
   .portfolio-shell .site-header { top: 8px; width: calc(100% - 20px); height: 54px; margin: 8px auto 0 !important; border-radius: 22px; }
 }
+
+/* Brush reveal: profile2.png follows the pointer over the original photo. */
+.profile-photo-wrap::before {
+  content: "" !important;
+  inset: 0 !important;
+  z-index: 2;
+  display: block !important;
+  padding: 0 !important;
+  background-image: url('/profile2.png') !important;
+  background-size: cover;
+  background-position: center 38%;
+  background-repeat: no-repeat;
+  opacity: var(--brush-opacity, 0);
+  transform: none !important;
+  transition: opacity .16s ease;
+  -webkit-mask-image:
+    radial-gradient(ellipse 88px 126px at var(--brush-x, 50%) var(--brush-y, 50%), #000 0 42%, transparent 76%),
+    radial-gradient(ellipse 48px 78px at calc(var(--brush-x, 50%) + 28px) calc(var(--brush-y, 50%) - 22px), #000 0 38%, transparent 78%),
+    radial-gradient(ellipse 42px 70px at calc(var(--brush-x, 50%) - 32px) calc(var(--brush-y, 50%) + 26px), #000 0 36%, transparent 80%);
+  mask-image:
+    radial-gradient(ellipse 88px 126px at var(--brush-x, 50%) var(--brush-y, 50%), #000 0 42%, transparent 76%),
+    radial-gradient(ellipse 48px 78px at calc(var(--brush-x, 50%) + 28px) calc(var(--brush-y, 50%) - 22px), #000 0 38%, transparent 78%),
+    radial-gradient(ellipse 42px 70px at calc(var(--brush-x, 50%) - 32px) calc(var(--brush-y, 50%) + 26px), #000 0 36%, transparent 80%);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}

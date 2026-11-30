@@ -444,6 +444,21 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     return () => window.removeEventListener('pointermove', move);
   }, [reduceMotion]);
   useEffect(() => {
+    const photo = document.querySelector<HTMLElement>('.profile-photo-wrap');
+    if (!photo) return;
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const rect = photo.getBoundingClientRect();
+      photo.style.setProperty('--brush-x', `${((event.clientX - rect.left) / rect.width) * 100}%`);
+      photo.style.setProperty('--brush-y', `${((event.clientY - rect.top) / rect.height) * 100}%`);
+      photo.style.setProperty('--brush-opacity', '1');
+    };
+    const leave = () => photo.style.setProperty('--brush-opacity', '0');
+    photo.addEventListener('pointermove', move, { passive: true });
+    photo.addEventListener('pointerleave', leave, { passive: true });
+    return () => { photo.removeEventListener('pointermove', move); photo.removeEventListener('pointerleave', leave); };
+  }, []);
+  useEffect(() => {
     // Hentikan pergantian otomatis saat pengunjung meminta gerakan yang lebih sedikit.
     if (reduceMotion) return;
     const timer = window.setInterval(() => setRole((current) => (current + 1) % roles.length), 2900);
