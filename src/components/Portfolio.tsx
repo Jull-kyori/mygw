@@ -407,6 +407,7 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
 }
 
 export default function Portfolio({ projects, profile, languages, isFallback }: Props) {
+  const [introVisible, setIntroVisible] = useState(true);
   const [active, setActive] = useState('Beranda'); const [filter, setFilter] = useState('Semua'); const [search, setSearch] = useState(''); const [selected, setSelected] = useState<Project | null>(null);
   const [copied, setCopied] = useState(false); const [role, setRole] = useState(0); const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false); const [activeTech, setActiveTech] = useState<string | null>(null); const [techCategory, setTechCategory] = useState<string>('Semua'); const [activeProcess, setActiveProcess] = useState(0); const [aboutSlide, setAboutSlide] = useState(0); const [educationPoint, setEducationPoint] = useState(0); const [showTop, setShowTop] = useState(false); const [wibTime, setWibTime] = useState(''); const [cvOpen, setCvOpen] = useState(false); const [msgName, setMsgName] = useState(''); const [msgText, setMsgText] = useState(''); const timelineRef = useRef<HTMLDivElement>(null); const projectRailRef = useRef<HTMLDivElement>(null); const aboutTouchStart = useRef<number | null>(null);
@@ -423,6 +424,17 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     event.currentTarget.style.setProperty('--hero-parallax-y', '0px');
   };
   const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    document.documentElement.style.overflow = 'hidden';
+    const timer = window.setTimeout(() => {
+      setIntroVisible(false);
+      document.documentElement.style.overflow = '';
+    }, reduceMotion ? 300 : 1550);
+    return () => {
+      window.clearTimeout(timer);
+      document.documentElement.style.overflow = '';
+    };
+  }, [reduceMotion]);
   const aboutMotionRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: aboutProgress } = useScroll({ target: aboutMotionRef, offset: ['start end', 'end start'] });
   const aboutLeftX = useTransform(aboutProgress, reduceMotion ? [0, 1] : [0, 0.34, 0.76, 1], reduceMotion ? [0, 0] : [-112, 0, 0, -80]);
@@ -481,6 +493,7 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
   const topLanguage = Object.entries(projects.reduce<Record<string, number>>((counts, project) => { if (project.language) counts[project.language] = (counts[project.language] || 0) + 1; return counts; }, {})).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Python';
   async function copyEmail() { if (!site.email) return; try { await navigator.clipboard.writeText(site.email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { window.location.href = `mailto:${site.email}`; } }
   return <main data-theme="gelap" className="portfolio-shell">
+    <AnimatePresence>{introVisible && <motion.div className="portfolio-intro-loader" role="status" aria-label="Memuat portofolio Faza Ilmal Mughni" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0.15 : 0.55, ease: [0.76, 0, 0.24, 1] }}><div className="intro-loader-content"><span className="intro-loader-mark">FM</span><p>FAZA ILMAL MUGHNI</p><span className="intro-loader-caption">PORTFOLIO <i>·</i> 2026</span><span className="intro-loader-track"><i /></span></div></motion.div>}</AnimatePresence>
     <div className="ambient"><span /><span /><span /><span /></div><div className="bg-grid-pattern" aria-hidden="true" /><div className="bg-ornaments" aria-hidden="true"><span className="ornament-ring ring-1" /><span className="ornament-ring ring-2" /><span className="ornament-cross cross-1">+</span><span className="ornament-cross cross-2">✦</span></div><div className="noise" />
     <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}><span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><a className="button button-primary header-cta" href="#kontak">HIRE ME <ArrowUpRight size={14} /></a><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></header>
 

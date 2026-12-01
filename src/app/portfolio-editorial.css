@@ -73,6 +73,7 @@ body { background: #f2f2f2; }
   place-items: center;
   width: 100%;
   min-height: min(740px, calc(100svh - 48px));
+  margin-bottom: -8px;
   padding: 38px max(24px, calc((100vw - 1180px) / 2)) 0;
   overflow: hidden;
   background: #f2f2f2 !important;
@@ -168,10 +169,22 @@ body { background: #f2f2f2; }
 .portfolio-shell .hero-orb::after { display: none !important; }
 .portfolio-shell .profile-photo-wrap::before,
 .portfolio-shell .profile-photo-wrap::after { display: none !important; }
-.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; translate: var(--hero-parallax-x, 0px) calc(var(--hero-parallax-y, 0px) + 24px); transition: translate 520ms cubic-bezier(.22, 1, .36, 1); will-change: translate; transform: scale(1.2); transform-origin: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; filter: grayscale(1) contrast(1.06) !important; }
+.portfolio-shell .hero-orb .profile-photo { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center bottom; translate: var(--hero-parallax-x, 0px) calc(var(--hero-parallax-y, 0px) + 38px); transition: translate 520ms cubic-bezier(.22, 1, .36, 1); will-change: translate; transform: scale(1.28); transform-origin: center bottom; background: transparent !important; box-shadow: none; mix-blend-mode: normal; filter: grayscale(1) contrast(1.06) !important; }
 @media (prefers-reduced-motion: reduce) { .portfolio-shell .hero-orb .profile-photo { transition: none; } }
 .portfolio-shell .scroll-cue { right: max(24px, calc((100vw - 1180px) / 2)); bottom: 24px; left: auto; color: #111; }
 .portfolio-shell .scroll-cue svg { color: #111; }
+.portfolio-shell .portfolio-intro-loader { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; background: #080808; color: #fff; }
+.portfolio-shell .intro-loader-content { display: grid; justify-items: center; width: min(280px, calc(100vw - 48px)); text-align: center; }
+.portfolio-shell .intro-loader-mark { display: grid; width: 54px; height: 54px; place-items: center; border: 1px solid #555; border-radius: 50%; font: 800 15px/1 Arial, sans-serif; letter-spacing: -.06em; animation: loader-mark-in .7s cubic-bezier(.22, 1, .36, 1) both; }
+.portfolio-shell .intro-loader-content p { margin: 19px 0 7px; color: #f5f5f5; font: 700 11px/1.2 Arial, sans-serif; letter-spacing: .19em; animation: loader-text-in .55s ease .12s both; }
+.portfolio-shell .intro-loader-caption { color: #888; font: 600 8px/1 Arial, sans-serif; letter-spacing: .17em; animation: loader-text-in .55s ease .2s both; }
+.portfolio-shell .intro-loader-caption i { padding: 0 5px; color: #ccc; font-style: normal; }
+.portfolio-shell .intro-loader-track { display: block; width: 150px; height: 1px; margin-top: 30px; overflow: hidden; background: #333; }
+.portfolio-shell .intro-loader-track i { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; animation: loader-progress 1.35s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes loader-progress { to { transform: scaleX(1); } }
+@keyframes loader-mark-in { from { opacity: 0; transform: translateY(8px) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes loader-text-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .portfolio-shell .intro-loader-mark,.portfolio-shell .intro-loader-content p,.portfolio-shell .intro-loader-caption { animation: none; } .portfolio-shell .intro-loader-track i { animation-duration: .2s; } }
 @keyframes editorial-marquee { to { transform: translate(-50%, -50%); } }
 @keyframes hero-intro-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .portfolio-shell .hero-copy::after { animation: none; } }
