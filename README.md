@@ -1,25 +1,12 @@
 # Faza Ilmal Mughni · Portofolio
 
-<style>
-@keyframes gradientBG {
-  0% {background-position: 0% 50%;}
-  50% {background-position: 100% 50%;}
-  100% {background-position: 0% 50%;}
-}
-.animated-header {
-  animation: gradientBG 5s ease infinite;
-  background: linear-gradient(-45deg, #ff6b6b, #f8e71c, #4a90e2, #8e44ad);
-  background-size: 400% 400%;
-  color: white;
-  padding: 10px;
-  border-radius: 8px;
-  text-align: center;
-}
-</style>
-
-<div class="animated-header">Faza Ilmal Mughni · Portofolio</div>
-
 <div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&customColorList=0,2,3,4&height=180&section=header&text=Faza%20Ilmal%20Mughni&fontSize=42&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Portofolio&descSize=20&descAlignY=60" alt="Faza Ilmal Mughni · Portofolio" />
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&pause=1000&color=4A90E2&center=true&vCenter=true&width=520&lines=Informatics+Student;Web+Developer;Data+%26+ML+Enthusiast" alt="Typing SVG" />
+
+</div>
 
 ### Ruang digital untuk ide, teknologi, dan eksperimen.
 
