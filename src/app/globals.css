@@ -592,3 +592,16 @@
 @media(max-width:640px){
   .quick-form-row{grid-template-columns:1fr}
 }
+
+.portfolio-shell>audio{display:none}
+.portfolio-shell .site-header .music-toggle{flex:0 0 36px}
+.portfolio-shell .site-header .music-toggle[aria-pressed="true"]{color:var(--local-fg);border-color:var(--local-fg)}
+.portfolio-shell .site-header .music-spectrum{position:absolute;top:calc(100% - 1px);left:50%;z-index:11;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:78px;height:13px;padding:2px 9px 3px;transform:translateX(-50%);border:1px solid var(--local-border);border-top:0;border-radius:0 0 9px 9px;background:rgba(30,32,39,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);pointer-events:none}
+.portfolio-shell[data-theme=terang] .site-header .music-spectrum{background:rgba(250,250,252,.82)}
+.portfolio-shell .music-spectrum i{display:block;width:2px;height:3px;border-radius:2px;background:var(--local-muted);transform:scaleY(.65);transform-origin:bottom;opacity:.55}
+.portfolio-shell .music-spectrum.is-playing i{opacity:.95;animation:music-spectrum-pulse .72s ease-in-out infinite alternate}
+.portfolio-shell .music-spectrum.is-playing i:nth-child(3n){animation-duration:.52s}
+.portfolio-shell .music-spectrum.is-playing i:nth-child(4n){animation-duration:.88s}
+@keyframes music-spectrum-pulse{from{transform:scaleY(.6)}to{transform:scaleY(3.4)}}
+@media(max-width:640px){.portfolio-shell .site-header .music-toggle{width:32px;height:32px;flex-basis:32px}.portfolio-shell .site-header .header-actions{gap:5px}}
+@media(prefers-reduced-motion:reduce){.portfolio-shell .music-spectrum.is-playing i{animation:none;transform:scaleY(1.6)}}

@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Award, Braces, Check, ChevronLeft, ChevronRight, Code2, Cpu, Database, FileText, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, Search, Send, Sparkles, Star, X, Terminal, Smartphone, Wifi, Layers } from 'lucide-react';
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Award, Braces, Check, ChevronLeft, ChevronRight, Code2, Cpu, Database, FileText, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, Search, Send, Sparkles, Star, X, Terminal, Smartphone, Wifi, Layers, Volume2, VolumeX } from 'lucide-react';
 import { site } from '@/config/site';
 import { featuredProjects } from '@/config/featured';
 import type { Project } from '@/types/github';
@@ -284,7 +284,11 @@ function ProjectCard({ project, onOpen, index, dimmed = false }: { project: Proj
   const name = project.displayName || project.name.replace(/[-_]/g, ' ').replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
   const description = project.displayDescription || project.description;
   const featured = project.featured || featuredProjects.some((item) => item.repo.toLowerCase() === project.name.toLowerCase());
-  const cardVariant = index % 3 === 0 ? revealLeft : index % 3 === 1 ? revealScale : revealRight;
+  const cardVariants = {
+    hidden: { opacity: 0, x: 58, y: 0, scale: 0.98 },
+    show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.72, ease: waveEase, delay: Math.min(index * 0.12, 0.6) } },
+    exit: { opacity: 0, x: -42, y: 0, scale: 0.975, transition: { duration: 0.34, ease: [0.4, 0, 1, 1], delay: Math.min(index * 0.035, 0.14) } },
+  };
 
   useEffect(() => () => { if (hoverTimer.current) window.clearTimeout(hoverTimer.current); }, []);
 
@@ -316,10 +320,10 @@ function ProjectCard({ project, onOpen, index, dimmed = false }: { project: Proj
     event.currentTarget.style.removeProperty('--tilt-y');
   };
 
-  return <motion.article layout layoutId={`project-${project.id}`} variants={cardVariant} initial={reduceMotion ? false : 'hidden'} whileInView={reduceMotion ? undefined : 'show'} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.9, ease: waveEase, delay: reduceMotion ? 0 : Math.min(index * 0.08, 0.32) }} className={`project-card glass glow ${featured ? 'featured-card' : ''} ${dimmed ? 'project-dimmed' : ''}`} {...pointer}
+  return <motion.article layout layoutId={`project-${project.id}`} variants={cardVariants} initial={reduceMotion ? false : 'hidden'} whileInView={reduceMotion ? undefined : 'show'} exit={reduceMotion ? { opacity: 0, transition: { duration: 0.15 } } : 'exit'} viewport={{ once: false, amount: 0.15 }} className={`project-card glass glow ${featured ? 'featured-card' : ''} ${dimmed ? 'project-dimmed' : ''}`} {...pointer}
     onMouseEnter={handleEnter}
-    onMouseMove={(event) => { pointer.onPointerMove(event); if (reduceMotion) return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; event.currentTarget.style.setProperty('--tilt-x', `${y * -5}deg`); event.currentTarget.style.setProperty('--tilt-y', `${x * 6}deg`); event.currentTarget.style.setProperty('--px', `${x * 12}px`); event.currentTarget.style.setProperty('--py', `${y * 8}px`); }}
-    onMouseLeave={handleLeave} style={{ transform: 'perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))' }}>
+    onMouseMove={(event) => { pointer.onPointerMove(event); if (reduceMotion) return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; event.currentTarget.style.setProperty('--px', `${x * 12}px`); event.currentTarget.style.setProperty('--py', `${y * 8}px`); }}
+    onMouseLeave={handleLeave}>
     <button className="card-open" onClick={() => onOpen(project)} aria-label={`Lihat detail ${name}`}><span className="project-visual" aria-hidden="true">{project.image ? <img src={project.image} alt="" loading="lazy" /> : <span className={`project-visual-art visual-${index % 3}`}><i>{String(index + 1).padStart(2, '0')}</i><b>{(project.language || 'WEB').slice(0, 3).toUpperCase()}</b><span /></span>}<span className="project-index">{String(index + 1).padStart(2, '0')}</span><span className="card-arrow"><ArrowUpRight size={18} /></span></span>
       {featured && <span className="featured-label"><Sparkles size={12} /> Pilihan</span>}
       <h3>{name}</h3>{description && <p>{description}</p>}
@@ -408,9 +412,37 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
 
 export default function Portfolio({ projects, profile, languages, isFallback }: Props) {
   const [introVisible, setIntroVisible] = useState(true);
+  const [musicPlaying, setMusicPlaying] = useState(false); const [musicBlocked, setMusicBlocked] = useState(false); const musicAudioRef = useRef<HTMLAudioElement>(null);
   const [active, setActive] = useState('Beranda'); const [filter, setFilter] = useState('Semua'); const [search, setSearch] = useState(''); const [selected, setSelected] = useState<Project | null>(null);
   const [copied, setCopied] = useState(false); const [role, setRole] = useState(0); const [menuOpen, setMenuOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false); const [activeTech, setActiveTech] = useState<string | null>(null); const [techCategory, setTechCategory] = useState<string>('Semua'); const [activeProcess, setActiveProcess] = useState(0); const [aboutSlide, setAboutSlide] = useState(0); const [educationPoint, setEducationPoint] = useState(0); const [showTop, setShowTop] = useState(false); const [wibTime, setWibTime] = useState(''); const [cvOpen, setCvOpen] = useState(false); const [msgName, setMsgName] = useState(''); const [msgText, setMsgText] = useState(''); const timelineRef = useRef<HTMLDivElement>(null); const projectRailRef = useRef<HTMLDivElement>(null); const aboutTouchStart = useRef<number | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false); const [activeTech, setActiveTech] = useState<string | null>(null); const [techCategory, setTechCategory] = useState<string>('Semua'); const [activeProcess, setActiveProcess] = useState(0); const [processDirection, setProcessDirection] = useState(1); const [aboutSlide, setAboutSlide] = useState(0); const [educationPoint, setEducationPoint] = useState(0); const [showTop, setShowTop] = useState(false); const [wibTime, setWibTime] = useState(''); const [cvOpen, setCvOpen] = useState(false); const [msgName, setMsgName] = useState(''); const [msgText, setMsgText] = useState(''); const timelineRef = useRef<HTMLDivElement>(null); const projectRailRef = useRef<HTMLDivElement>(null); const projectSectionRef = useRef<HTMLElement>(null); const processSectionRef = useRef<HTMLElement>(null); const contactSectionRef = useRef<HTMLElement>(null); const projectSectionInView = useInView(projectSectionRef, { amount: 0.12 }); const processSectionInView = useInView(processSectionRef, { amount: 0.12 }); const contactSectionInView = useInView(contactSectionRef, { amount: 0.12 }); const projectDrag = useRef({ startX: 0, scrollLeft: 0, moved: false, suppressClick: false }); const aboutTouchStart = useRef<number | null>(null); const processTouchStart = useRef<number | null>(null);
+  const handleProjectPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    projectDrag.current = { startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, moved: false, suppressClick: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const handleProjectPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const delta = event.clientX - projectDrag.current.startX;
+    if (Math.abs(delta) > 5) projectDrag.current.moved = true;
+    if (projectDrag.current.moved) {
+      event.preventDefault();
+      event.currentTarget.scrollLeft = projectDrag.current.scrollLeft - delta;
+    }
+  };
+  const handleProjectPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const didMove = projectDrag.current.moved;
+    projectDrag.current.suppressClick = didMove;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    if (didMove) window.setTimeout(() => { projectDrag.current.suppressClick = false; }, 0);
+  };
+  const handleProjectClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!projectDrag.current.suppressClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    projectDrag.current.suppressClick = false;
+  };
   const handleHeroPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (reduceMotion || event.pointerType !== 'mouse') return;
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -424,6 +456,61 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     event.currentTarget.style.setProperty('--hero-parallax-y', '0px');
   };
   const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    let fadeTimer: number | undefined;
+    const startWithFade = () => {
+      audio.volume = 0.02;
+      audio.play().then(() => {
+        setMusicPlaying(true);
+        setMusicBlocked(false);
+        const startedAt = performance.now();
+        fadeTimer = window.setInterval(() => {
+          const progress = Math.min((performance.now() - startedAt) / 3200, 1);
+          audio.volume = 0.02 + progress * 0.12;
+          if (progress >= 1 && fadeTimer !== undefined) window.clearInterval(fadeTimer);
+        }, 80);
+      }).catch(() => setMusicBlocked(true));
+    };
+    startWithFade();
+    return () => { if (fadeTimer !== undefined) window.clearInterval(fadeTimer); audio.pause(); };
+  }, []);
+  useEffect(() => {
+    if (!musicBlocked) return;
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    let fadeTimer: number | undefined;
+    const resumeAfterGesture = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.music-toggle')) return;
+      audio.volume = 0.02;
+      audio.play().then(() => {
+        setMusicPlaying(true);
+        setMusicBlocked(false);
+        const startedAt = performance.now();
+        fadeTimer = window.setInterval(() => {
+          const progress = Math.min((performance.now() - startedAt) / 3200, 1);
+          audio.volume = 0.02 + progress * 0.12;
+          if (progress >= 1 && fadeTimer !== undefined) window.clearInterval(fadeTimer);
+        }, 80);
+      }).catch(() => setMusicBlocked(true));
+    };
+    window.addEventListener('pointerdown', resumeAfterGesture);
+    window.addEventListener('keydown', resumeAfterGesture);
+    return () => {
+      window.removeEventListener('pointerdown', resumeAfterGesture);
+      window.removeEventListener('keydown', resumeAfterGesture);
+      if (fadeTimer !== undefined) window.clearInterval(fadeTimer);
+    };
+  }, [musicBlocked]);
+  const toggleMusic = async () => {
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      try { await audio.play(); setMusicPlaying(true); setMusicBlocked(false); }
+      catch { setMusicBlocked(true); }
+    } else { audio.pause(); setMusicPlaying(false); }
+  };
   useEffect(() => {
     document.documentElement.style.overflow = 'hidden';
     const timer = window.setTimeout(() => {
@@ -490,12 +577,14 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
   ];
   const technologyIcon = (technology: string) => /android|mobile/i.test(technology) ? Smartphone : /iot|esp|arduino/i.test(technology) ? Wifi : /database|mysql|sql/i.test(technology) ? Database : /ai|tensor|keras|python/i.test(technology) ? Sparkles : /node|express|php/i.test(technology) ? Terminal : /react|next|tailwind|html|css|javascript/i.test(technology) ? Code2 : Braces;
   const usesTechnology = (project: Project, technology: string) => [project.language || '', ...(project.topics || []), ...(project.tech || [])].some((item) => item.toLowerCase() === technology.toLowerCase() || item.toLowerCase().includes(technology.toLowerCase()));
+  const selectProcess = (index: number) => { if (index < 0 || index >= workflow.length || index === activeProcess) return; setProcessDirection(index > activeProcess ? 1 : -1); setActiveProcess(index); };
   const topLanguage = Object.entries(projects.reduce<Record<string, number>>((counts, project) => { if (project.language) counts[project.language] = (counts[project.language] || 0) + 1; return counts; }, {})).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Python';
   async function copyEmail() { if (!site.email) return; try { await navigator.clipboard.writeText(site.email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { window.location.href = `mailto:${site.email}`; } }
   return <main data-theme="gelap" className="portfolio-shell">
+    <audio ref={musicAudioRef} src="/music/Ariana%20Grande%20-%20bye%20x%20Into%20You%20%5BAltare%20Remix%5D%20Extended%20Remix%20(1).mp3" loop preload="none" aria-label="Musik latar Ariana Grande — bye x Into You, Altare Remix" />
     <AnimatePresence>{introVisible && <motion.div className="portfolio-intro-loader" role="status" aria-label="Memuat portofolio Faza Ilmal Mughni" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0.15 : 0.55, ease: [0.76, 0, 0.24, 1] }}><div className="intro-loader-content"><span className="intro-loader-mark">FM</span><p>FAZA ILMAL MUGHNI</p><span className="intro-loader-caption">PORTFOLIO <i>·</i> 2026</span><span className="intro-loader-track"><i /></span></div></motion.div>}</AnimatePresence>
     <div className="ambient"><span /><span /><span /><span /></div><div className="bg-grid-pattern" aria-hidden="true" /><div className="bg-ornaments" aria-hidden="true"><span className="ornament-ring ring-1" /><span className="ornament-ring ring-2" /><span className="ornament-cross cross-1">+</span><span className="ornament-cross cross-2">✦</span></div><div className="noise" />
-    <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}><span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><a className="button button-primary header-cta" href="#kontak">HIRE ME <ArrowUpRight size={14} /></a><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></header>
+    <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}><span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><button type="button" className="icon-button music-toggle" onClick={toggleMusic} aria-label={musicPlaying ? 'Matikan musik latar' : musicBlocked ? 'Putar musik latar, autoplay diblokir' : 'Putar musik latar'} aria-pressed={musicPlaying} title="Ariana Grande — bye x Into You (Altare Remix)">{musicPlaying ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><a className="button button-primary header-cta" href="#kontak">HIRE ME <ArrowUpRight size={14} /></a><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div><div className={`music-spectrum ${musicPlaying ? 'is-playing' : ''}`} aria-hidden="true">{Array.from({ length: 17 }, (_, index) => <i key={index} style={{ animationDelay: `${index * 45}ms` }} />)}</div></header>
 
     <section className="hero section-wrap" id="beranda"><motion.div className="hero-copy" initial={reduceMotion ? false : 'hidden'} animate="show" variants={{ show: { transition: { staggerChildren: reduceMotion ? 0 : 0.12 } } }}><motion.div variants={reveal} className="status-pill"><span className="status-dot" /><ShimmerBadge>TERBUKA UNTUK KOLABORASI</ShimmerBadge></motion.div><motion.p variants={reveal} className="hero-kicker hover-word">Halo, saya</motion.p><motion.h1 variants={reveal} className="hover-word">Faza Ilmal<br /><span className="gradient-text">Mughni<span className="hero-period">.</span></span></motion.h1><motion.div variants={reveal} className="role-line"><span className="role-prefix">Saya seorang</span><AnimatePresence mode="wait"><motion.span key={role} className="role-value" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{roles[role]}</motion.span></AnimatePresence></motion.div><motion.p variants={reveal} className="hero-description">Merancang pengalaman web yang bermakna, mengeksplorasi AI, dan menghubungkan ide digital dengan dunia nyata.</motion.p><motion.div variants={reveal} className="hero-actions"><MagneticLink href="#proyek" className="button button-primary" reduced={Boolean(reduceMotion)}>Jelajahi proyek <ArrowDownRight size={17} /></MagneticLink><MagneticLink href="#kontak" className="button button-glass" reduced={Boolean(reduceMotion)}>Mari terhubung <ArrowUpRight size={16} /></MagneticLink>{site.cvUrl ? <a href={site.cvUrl} target="_blank" rel="noreferrer" className="button button-glass"><FileText size={15} /> Unduh CV</a> : <button type="button" className="button button-glass" onClick={() => setCvOpen(true)}><FileText size={15} /> Ringkasan CV</button>}</motion.div><motion.div variants={reveal} className="social-links"><a className="hover-underline" href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noreferrer"><Github size={16} /> GitHub <ArrowUpRight size={12} /></a>{site.instagram && <a className="hover-underline" href={site.instagram} target="_blank" rel="noreferrer"><Instagram size={16} /> Instagram <ArrowUpRight size={12} /></a>}{site.tiktok && <a className="hover-underline" href={site.tiktok} target="_blank" rel="noreferrer"><TikTokIcon size={16} /> TikTok <ArrowUpRight size={12} /></a>}{site.email && <a className="hover-underline" href={`mailto:${site.email}`}><Mail size={16} /> Email <ArrowUpRight size={12} /></a>}{site.linkedin && <a className="hover-underline" href={site.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn <ArrowUpRight size={12} /></a>}</motion.div><motion.div variants={reveal} className="hero-highlights"><div><span>FOKUS</span><b>Full Stack · AI · IoT</b></div><div><span>BASIS</span><b>Ponorogo, Indonesia</b></div><div><span>PROYEK</span><b>{projects.length}+ Repository</b></div></motion.div></motion.div>
 		<motion.div className="hero-art" onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer} initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduceMotion ? 0 : 0.3, duration: reduceMotion ? 0 : 0.8 }}><div className="orbit orbit-one" /><div className="orbit orbit-two" /><Glass className="hero-orb"><div className="orb-top"><span className="orb-spark"><Sparkles size={15} /></span><span>RUANG EKSPLORASI</span></div><div className="orb-glyph profile-photo-wrap"><Image src="/profile-removebg-preview.png" alt="Foto profil Faza Ilmal Mughni tanpa background" width={768} height={1024} priority className="profile-photo" /></div><div className="orb-bottom"><div><span>BERBASIS</span><b>Rasa ingin tahu</b></div><ArrowDownRight size={18} /></div></Glass><CodeCard reduced={Boolean(reduceMotion)} /><Glass className="float-note note-ai"><span className="ai-dot" /><span>AI + IoT</span></Glass><div className="art-caption">PONOROGO, ID <span>·</span> {wibTime ? `${wibTime} WIB` : new Date().getFullYear()}</div></motion.div>
@@ -530,11 +619,11 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
 
     <div className="section-divider" aria-hidden="true"><i /><span>✦</span><i /></div>
 
-    <section className="section-wrap projects-section" id="proyek"><div className="project-heading"><SectionHeading direction="scale" eyebrow="" title="Proyek Terpilih" copy="Web, AI, dan IoT yang saya rancang dan bangun." /><a className="projects-contact-orb" href="#kontak">GET IN<br />TOUCH <ArrowUpRight size={16} /></a></div>
+    <section ref={projectSectionRef} className="section-wrap projects-section" id="proyek"><motion.div className="project-heading" initial={false} animate={reduceMotion ? { opacity: 1, x: 0 } : projectSectionInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -56 }} transition={{ duration: reduceMotion ? 0 : .78, ease: [.22, 1, .36, 1] }}><SectionHeading direction="scale" eyebrow="" title="Proyek Terpilih" copy="Web, AI, dan IoT yang saya rancang dan bangun." /><a className="projects-contact-orb" href="#kontak">GET IN<br />TOUCH <ArrowUpRight size={16} /></a></motion.div>
       {isFallback && <div className="fallback-note"><span className="status-dot" /> Data contoh ditampilkan. Isi username GitHub di src/config/site.ts untuk memuat proyek asli.</div>}
       <div className="mac-project-window"><div className="mac-window-titlebar"><div className="mac-window-controls" aria-hidden="true"><i /><i /><i /></div><span className="mac-window-label"><Github size={13} /> GitHub Repositories</span><span className="mac-window-spacer" /></div>
       <div className="project-tools"><div className="filter-list" role="group" aria-label="Filter proyek">{filters.map((item) => <button key={item} className={`filter-chip ${filter === item ? 'selected' : ''}`} onClick={() => setFilter(item)}>{item}</button>)}</div><label className="search-box"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari proyek..." aria-label="Cari proyek" /><kbd>Ctrl / ⌘ K</kbd></label></div>
-      {featuredProjectsList.length > 0 && <><div className="works-carousel-head"><span className="projects-subheading">SELECTED WORKS</span><div className="works-carousel-controls"><button type="button" aria-label="Karya sebelumnya" onClick={() => projectRailRef.current?.scrollBy({ left: -420, behavior: 'smooth' })}><ChevronLeft size={18} /></button><button type="button" aria-label="Karya selanjutnya" onClick={() => projectRailRef.current?.scrollBy({ left: 420, behavior: 'smooth' })}><ChevronRight size={18} /></button></div></div><motion.div layout ref={projectRailRef} className="featured-bento-grid works-carousel"><AnimatePresence mode="sync">{featuredProjectsList.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onOpen={setSelected} dimmed={Boolean(activeTech && !usesTechnology(project, activeTech))} />)}</AnimatePresence></motion.div></>}
+      {featuredProjectsList.length > 0 && <><motion.div className="works-carousel-head" initial={false} animate={reduceMotion ? { opacity: 1, x: 0 } : projectSectionInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 56 }} transition={{ duration: reduceMotion ? 0 : .78, delay: reduceMotion || !projectSectionInView ? 0 : .2, ease: [.22, 1, .36, 1] }}><span className="projects-subheading">SELECTED WORKS</span><div className="works-carousel-controls"><button type="button" aria-label="Karya sebelumnya" onClick={() => projectRailRef.current?.scrollBy({ left: -420, behavior: 'smooth' })}><ChevronLeft size={18} /></button><button type="button" aria-label="Karya selanjutnya" onClick={() => projectRailRef.current?.scrollBy({ left: 420, behavior: 'smooth' })}><ChevronRight size={18} /></button></div></motion.div><motion.div layout ref={projectRailRef} className="featured-bento-grid works-carousel" onPointerDown={handleProjectPointerDown} onPointerMove={handleProjectPointerMove} onPointerUp={handleProjectPointerUp} onPointerCancel={handleProjectPointerUp} onClickCapture={handleProjectClickCapture}><AnimatePresence mode="sync">{featuredProjectsList.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onOpen={setSelected} dimmed={Boolean(activeTech && !usesTechnology(project, activeTech))} />)}</AnimatePresence></motion.div></>}
       {visibleProjects.length === 0 && <div className="empty-state glass">Belum ada proyek yang cocok. Coba kata kunci lain, ya.</div>}</div><p className="project-footnote">Daftar proyek tersinkron otomatis dari GitHub setiap satu jam <span>↗</span></p></section>
 
     <div className="section-divider" aria-hidden="true"><i /><span>✦</span><i /></div>
@@ -589,22 +678,24 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
       </div>
     </section>
 
-    <section className="section-wrap process-section" id="proses" aria-labelledby="process-title">
+    <motion.section ref={processSectionRef} className="section-wrap process-section" id="proses" aria-labelledby="process-title" initial={false} animate={reduceMotion ? { opacity: 1, x: 0, y: 0 } : processSectionInView ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x: 42, y: 18 }} transition={{ duration: reduceMotion ? 0 : .92, ease: [.22, 1, .36, 1] }}>
       <div className="process-intro"><span className="eyebrow">DARI MASALAH MENJADI SOLUSI</span><h2 id="process-title">Cara saya<br />membangun sesuatu.</h2><p>Proses yang jelas, tetap fleksibel mengikuti kebutuhan proyek.</p></div>
       <div className="process-layout">
         <div className="process-steps" role="tablist" aria-label="Tahapan kerja">
-          {workflow.map((step, index) => <button key={step.title} id={`process-tab-${index}`} role="tab" aria-selected={activeProcess === index} aria-controls="process-panel" className={activeProcess === index ? 'is-active' : ''} onClick={() => setActiveProcess(index)}><span>0{index + 1}</span><b>{step.title}</b><ArrowUpRight size={17} /></button>)}
+          {workflow.map((step, index) => <button key={step.title} type="button" id={`process-tab-${index}`} role="tab" tabIndex={activeProcess === index ? 0 : -1} aria-selected={activeProcess === index} aria-controls="process-panel" className={activeProcess === index ? 'is-active' : ''} onClick={() => selectProcess(index)} onKeyDown={(event) => { let next = index; if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % workflow.length; else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + workflow.length) % workflow.length; else if (event.key === 'Home') next = 0; else if (event.key === 'End') next = workflow.length - 1; else return; event.preventDefault(); selectProcess(next); document.getElementById(`process-tab-${next}`)?.focus(); }}><span>0{index + 1}</span><b>{step.title}</b><ArrowUpRight size={17} /></button>)}
         </div>
-        <motion.div key={activeProcess} id="process-panel" role="tabpanel" aria-labelledby={`process-tab-${activeProcess}`} className="process-panel" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : .3 }}>
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={activeProcess} id="process-panel" role="tabpanel" aria-labelledby={`process-tab-${activeProcess}`} className="process-panel" onTouchStart={(event) => { processTouchStart.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (processTouchStart.current === null) return; const delta = event.changedTouches[0].clientX - processTouchStart.current; if (Math.abs(delta) > 55) selectProcess(activeProcess + (delta < 0 ? 1 : -1)); processTouchStart.current = null; }} initial={reduceMotion ? false : { opacity: 0, x: processDirection * 28, scale: .985 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: processDirection * -22, scale: .99 }} transition={{ duration: reduceMotion ? 0 : .42, ease: [.22, 1, .36, 1] }}>
           <span className="eyebrow">{workflow[activeProcess].label}</span><h3>{workflow[activeProcess].description}</h3><p>{workflow[activeProcess].detail}</p><div className="process-tags">{workflow[activeProcess].tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
           <div className={`process-visual process-visual-${activeProcess}`} aria-hidden="true"><span className="visual-window"><i /><i /><i /></span><span className="visual-line visual-line-one" /><span className="visual-line visual-line-two" /><span className="visual-line visual-line-three" /><span className="visual-accent">{activeProcess === 0 ? '01' : activeProcess === 1 ? 'UI' : '{ }'}</span></div>
         </motion.div>
+        </AnimatePresence>
       </div>
-    </section>
+    </motion.section>
 
     <div className="section-divider" aria-hidden="true"><i /><span>✦</span><i /></div>
 
-    <section className="section-wrap contact-section" id="kontak"><motion.div variants={revealScale} initial={reduceMotion ? false : 'hidden'} whileInView={reduceMotion ? undefined : 'show'} viewport={{ once: true, amount: 0.2 }}><Glass className="contact-panel glow" {...usePointerGlow()}><div className="contact-orbit" /><div className="contact-copy"><span className="eyebrow">ADA IDE MENARIK?</span><h2 className="hover-word">Mari buat sesuatu<br /><span className="gradient-text">yang berarti.</span></h2><p>Terbuka untuk kolaborasi, obrolan teknologi, atau sekadar bertukar ide. Kirim pesan cepat atau hubungi lewat kanal di samping.</p>
+    <section ref={contactSectionRef} className="section-wrap contact-section" id="kontak"><Glass className="contact-panel glow" {...usePointerGlow()}><div className="contact-orbit" /><motion.div className="contact-copy" initial={false} animate={reduceMotion ? { opacity: 1, x: 0 } : contactSectionInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -44 }} transition={{ duration: reduceMotion ? 0 : .8, ease: [.22, 1, .36, 1] }}><span className="eyebrow">ADA IDE MENARIK?</span><h2 className="hover-word">Mari buat sesuatu<br /><span className="gradient-text">yang berarti.</span></h2><p>Terbuka untuk kolaborasi, obrolan teknologi, atau sekadar bertukar ide. Kirim pesan cepat atau hubungi lewat kanal di samping.</p>
       <form className="quick-contact-form" onSubmit={(event) => { event.preventDefault(); const subject = encodeURIComponent(`Halo Faza — dari ${msgName || 'Pengunjung Portofolio'}`); const body = encodeURIComponent(msgText || 'Halo Faza, saya tertarik untuk berkolaborasi.'); window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`; }}>
         <div className="quick-form-row">
           <input type="text" placeholder="Nama Anda" value={msgName} onChange={(e) => setMsgName(e.target.value)} aria-label="Nama Anda" />
@@ -615,7 +706,7 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
           {site.email && <button type="button" className="button button-glass" onClick={copyEmail}>{copied ? <><Check size={15} /> Tersalin</> : <><Mail size={15} /> Salin Email</>}</button>}
         </div>
       </form>
-      {copied && <span className="copy-toast" role="status">Email tersalin</span>}</div><div className="contact-links"><span className="card-eyebrow">TEMUKAN SAYA DI</span><div className="contact-links-grid"><a className="contact-card link-github" href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noreferrer"><span><Github size={18} /></span><div><b>GitHub</b><small>@{site.githubUsername}</small></div><ArrowUpRight size={16} /></a>{site.instagram && <a className="contact-card link-ig" href={site.instagram} target="_blank" rel="noreferrer"><span><Instagram size={18} /></span><div><b>Instagram</b><small>{site.instagramHandle || 'Lihat profil'}</small></div><ArrowUpRight size={16} /></a>}{site.tiktok && <a className="contact-card link-tiktok" href={site.tiktok} target="_blank" rel="noreferrer"><span><TikTokIcon size={18} /></span><div><b>TikTok</b><small>{site.tiktokHandle || 'Konten & eksplorasi'}</small></div><ArrowUpRight size={16} /></a>}{site.email && <a className="contact-card link-email" href={`mailto:${site.email}`}><span><Mail size={18} /></span><div><b>Email</b><small>{site.email}</small></div><ArrowUpRight size={16} /></a>}{site.linkedin && <a className="contact-card link-linkedin" href={site.linkedin} target="_blank" rel="noreferrer"><span><Linkedin size={18} /></span><div><b>LinkedIn</b><small>Terhubung secara profesional</small></div><ArrowUpRight size={16} /></a>}</div></div></Glass></motion.div></section>
+      {copied && <span className="copy-toast" role="status">Email tersalin</span>}</motion.div><motion.div className="contact-links" initial={false} animate={reduceMotion ? { opacity: 1, x: 0 } : contactSectionInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 44 }} transition={{ duration: reduceMotion ? 0 : .8, delay: reduceMotion || !contactSectionInView ? 0 : .16, ease: [.22, 1, .36, 1] }}><span className="card-eyebrow">TEMUKAN SAYA DI</span><div className="contact-links-grid"><a className="contact-card link-github" href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noreferrer"><span><Github size={18} /></span><div><b>GitHub</b><small>@{site.githubUsername}</small></div><ArrowUpRight size={16} /></a>{site.instagram && <a className="contact-card link-ig" href={site.instagram} target="_blank" rel="noreferrer"><span><Instagram size={18} /></span><div><b>Instagram</b><small>{site.instagramHandle || 'Lihat profil'}</small></div><ArrowUpRight size={16} /></a>}{site.tiktok && <a className="contact-card link-tiktok" href={site.tiktok} target="_blank" rel="noreferrer"><span><TikTokIcon size={18} /></span><div><b>TikTok</b><small>{site.tiktokHandle || 'Konten & eksplorasi'}</small></div><ArrowUpRight size={16} /></a>}{site.email && <a className="contact-card link-email" href={`mailto:${site.email}`}><span><Mail size={18} /></span><div><b>Email</b><small>{site.email}</small></div><ArrowUpRight size={16} /></a>}{site.linkedin && <a className="contact-card link-linkedin" href={site.linkedin} target="_blank" rel="noreferrer"><span><Linkedin size={18} /></span><div><b>LinkedIn</b><small>Terhubung secara profesional</small></div><ArrowUpRight size={16} /></a>}</div></motion.div></Glass></section>
     <div className="footer-wave" aria-hidden="true">
       <svg className="wave-layer wave-back" viewBox="0 0 2880 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M0,32 C240,60 480,4 720,32 C960,60 1200,4 1440,32 C1680,60 1920,4 2160,32 C2400,60 2640,4 2880,32 L2880,64 L0,64 Z" fill="rgba(185,162,255,0.05)" />
@@ -624,8 +715,16 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
         <path d="M0,42 C360,14 720,62 1080,34 C1260,20 1380,48 1440,42 C1800,14 2160,62 2520,34 C2700,20 2820,48 2880,42 L2880,64 L0,64 Z" fill="rgba(100,220,215,0.045)" />
       </svg>
     </div>
-    <footer className="site-footer"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><span>Dibuat dengan rasa ingin tahu <span className="footer-heart">✳</span> dari Ponorogo</span><a className="back-top" href="#beranda">Kembali ke atas <ArrowUpRight size={14} /></a><small>© {new Date().getFullYear()} FAZA ILMAL MUGHNI</small></footer>
-    <AnimatePresence>{showTop && <motion.a href="#beranda" className="floating-top-btn glass" initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.9 }} aria-label="Kembali ke atas"><ArrowDown size={15} style={{ transform: 'rotate(180deg)' }} /></motion.a>}</AnimatePresence>
+    <footer className="site-footer">
+      <div className="footer-columns">
+        <div className="footer-column"><span className="footer-label">MENU</span><a href="#beranda">Beranda</a><a href="#tentang">Tentang</a><a href="#proyek">Proyek</a><a href="#proses">Proses</a><a href="#kontak">Kontak</a></div>
+        <div className="footer-column"><span className="footer-label">FOKUS</span><a href="#proyek">Web Development</a><a href="#proyek">AI &amp; Machine Learning</a><a href="#proyek">IoT &amp; Embedded Systems</a></div>
+        <div className="footer-column footer-contact-column"><span className="footer-label">KONTAK</span>{site.email && <a href={`mailto:${site.email}`}>Email <ArrowUpRight size={13} /></a>}<a href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={13} /></a>{site.linkedin && <a href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={13} /></a>}<p>Ponorogo, Indonesia<br />Terbuka untuk kolaborasi.</p></div>
+      </div>
+      <a className="footer-wordmark" href="#beranda" aria-label="Faza IM — kembali ke atas">FAZA <span>IM</span></a>
+      <div className="footer-bottom"><small>© {new Date().getFullYear()} FAZA ILMAL MUGHNI</small><span>Dibuat dengan rasa ingin tahu dari Ponorogo</span><a className="back-top" href="#beranda">Kembali ke atas <ArrowUpRight size={14} /></a></div>
+    </footer>
+    <AnimatePresence>{showTop && <motion.a href="#beranda" className="floating-top-btn glass" initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.9 }} whileHover={reduceMotion ? undefined : { y: -3, scale: 1.08, transition: { type: 'spring', stiffness: 360, damping: 18 } }} whileTap={reduceMotion ? undefined : { scale: 0.92 }} aria-label="Kembali ke atas"><ArrowDown size={15} style={{ transform: 'rotate(180deg)' }} /></motion.a>}</AnimatePresence>
     <AnimatePresence>{selected && <ProjectModal project={selected} close={() => setSelected(null)} />}</AnimatePresence>
     <AnimatePresence>{cvOpen && (
       <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => { if (e.target === e.currentTarget) setCvOpen(false); }}>
