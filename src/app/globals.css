@@ -596,12 +596,17 @@
 .portfolio-shell>audio{display:none}
 .portfolio-shell .site-header .music-toggle{flex:0 0 36px}
 .portfolio-shell .site-header .music-toggle[aria-pressed="true"]{color:var(--local-fg);border-color:var(--local-fg)}
-.portfolio-shell .site-header .music-spectrum{position:absolute;top:calc(100% - 1px);left:50%;z-index:11;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:78px;height:13px;padding:2px 9px 3px;transform:translateX(-50%);border:1px solid var(--local-border);border-top:0;border-radius:0 0 9px 9px;background:rgba(30,32,39,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);pointer-events:none}
-.portfolio-shell[data-theme=terang] .site-header .music-spectrum{background:rgba(250,250,252,.82)}
-.portfolio-shell .music-spectrum i{display:block;width:2px;height:3px;border-radius:2px;background:var(--local-muted);transform:scaleY(.65);transform-origin:bottom;opacity:.55}
-.portfolio-shell .music-spectrum.is-playing i{opacity:.95;animation:music-spectrum-pulse .72s ease-in-out infinite alternate}
-.portfolio-shell .music-spectrum.is-playing i:nth-child(3n){animation-duration:.52s}
-.portfolio-shell .music-spectrum.is-playing i:nth-child(4n){animation-duration:.88s}
-@keyframes music-spectrum-pulse{from{transform:scaleY(.6)}to{transform:scaleY(3.4)}}
-@media(max-width:640px){.portfolio-shell .site-header .music-toggle{width:32px;height:32px;flex-basis:32px}.portfolio-shell .site-header .header-actions{gap:5px}}
+@property --spectrum-ink{syntax:"<color>";inherits:true;initial-value:#fff}
+@property --spectrum-soft{syntax:"<color>";inherits:true;initial-value:rgba(255,255,255,.28)}
+@property --spectrum-glow{syntax:"<color>";inherits:true;initial-value:rgba(255,255,255,.4)}
+.portfolio-shell .site-header .music-spectrum{--spectrum-ink:#fff;--spectrum-soft:rgba(255,255,255,.28);--spectrum-glow:rgba(255,255,255,.4);position:absolute;top:calc(100% - 1px);left:50%;z-index:11;display:flex;align-items:flex-start;justify-content:center;gap:3px;width:224px;height:23px;padding:0 12px;transform:translateX(-50%);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;transition:--spectrum-ink .65s ease, --spectrum-soft .65s ease, --spectrum-glow .65s ease}
+.portfolio-shell .site-header .music-spectrum[data-tone="light"]{--spectrum-ink:#111;--spectrum-soft:rgba(17,17,17,.28);--spectrum-glow:rgba(17,17,17,.4)}
+.portfolio-shell .site-header .music-spectrum::before{position:absolute;top:0;right:10px;left:10px;height:1px;background:linear-gradient(90deg,transparent,var(--spectrum-soft) 12%,var(--spectrum-ink) 50%,var(--spectrum-soft) 88%,transparent);content:""}
+.portfolio-shell .music-spectrum i{position:relative;display:block;width:3px;height:4px;border-radius:3px;background:var(--spectrum-ink);transform:scaleY(.65);transform-origin:top;opacity:.68;box-shadow:0 0 5px var(--spectrum-glow);transition:background-color .65s ease,box-shadow .65s ease,opacity .4s ease}
+.portfolio-shell .music-spectrum i:nth-child(4n + 1){height:7px}.portfolio-shell .music-spectrum i:nth-child(5n + 2){height:10px}.portfolio-shell .music-spectrum i:nth-child(7n + 3){height:13px}
+.portfolio-shell .music-spectrum.is-playing i{opacity:1;box-shadow:0 0 8px var(--spectrum-glow);animation:music-spectrum-pulse 1.08s cubic-bezier(.37,0,.63,1) infinite alternate}
+.portfolio-shell .music-spectrum.is-playing i:nth-child(3n){animation-duration:.86s}
+.portfolio-shell .music-spectrum.is-playing i:nth-child(4n){animation-duration:1.24s}
+@keyframes music-spectrum-pulse{from{transform:scaleY(.55)}to{transform:scaleY(2.9)}}
+@media(max-width:640px){.portfolio-shell .site-header .music-toggle{width:32px;height:32px;flex-basis:32px}.portfolio-shell .site-header .header-actions{gap:5px}.portfolio-shell .site-header .music-spectrum{width:188px;height:19px;gap:2px;padding:0 10px}.portfolio-shell .music-spectrum i{width:2.5px}}
 @media(prefers-reduced-motion:reduce){.portfolio-shell .music-spectrum.is-playing i{animation:none;transform:scaleY(1.6)}}

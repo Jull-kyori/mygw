@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Award, Braces, Check, ChevronLeft, ChevronRight, Code2, Cpu, Database, FileText, Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, Search, Send, Sparkles, Star, X, Terminal, Smartphone, Wifi, Layers, Volume2, VolumeX } from 'lucide-react';
@@ -124,10 +125,10 @@ const achievements = [
   { title: 'Prototipe Sistem IoT ESP32', issuer: 'Otomasi & Sensor Cerdas', year: 'Hardware' },
 ];
 const waveEase = [0.16, 1, 0.3, 1] as const;
-const reveal = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.95, ease: waveEase } } };
-const revealLeft = { hidden: { opacity: 0, x: -24 }, show: { opacity: 1, x: 0, transition: { duration: 0.95, ease: waveEase } } };
-const revealRight = { hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0, transition: { duration: 0.95, ease: waveEase } } };
-const revealScale = { hidden: { opacity: 0, scale: 0.95 }, show: { opacity: 1, scale: 1, transition: { duration: 0.9, ease: waveEase } } };
+const reveal = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 1.05, ease: waveEase } } };
+const revealLeft = { hidden: { opacity: 0, x: -24 }, show: { opacity: 1, x: 0, transition: { duration: 1.05, ease: waveEase } } };
+const revealRight = { hidden: { opacity: 0, x: 24 }, show: { opacity: 1, x: 0, transition: { duration: 1.05, ease: waveEase } } };
+const revealScale = { hidden: { opacity: 0, scale: 0.95 }, show: { opacity: 1, scale: 1, transition: { duration: 1, ease: waveEase } } };
 const revealVariants = { up: reveal, left: revealLeft, right: revealRight, scale: revealScale };
 type CodePreview = { path: string; language: string; code: string };
 const previewCache = new Map<string, CodePreview | null>();
@@ -286,7 +287,7 @@ function ProjectCard({ project, onOpen, index, dimmed = false }: { project: Proj
   const featured = project.featured || featuredProjects.some((item) => item.repo.toLowerCase() === project.name.toLowerCase());
   const cardVariants = {
     hidden: { opacity: 0, x: 58, y: 0, scale: 0.98 },
-    show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.72, ease: waveEase, delay: Math.min(index * 0.12, 0.6) } },
+    show: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.84, ease: waveEase, delay: Math.min(index * 0.12, 0.6) } },
     exit: { opacity: 0, x: -42, y: 0, scale: 0.975, transition: { duration: 0.34, ease: [0.4, 0, 1, 1], delay: Math.min(index * 0.035, 0.14) } },
   };
 
@@ -322,8 +323,8 @@ function ProjectCard({ project, onOpen, index, dimmed = false }: { project: Proj
 
   return <motion.article layout layoutId={`project-${project.id}`} variants={cardVariants} initial={reduceMotion ? false : 'hidden'} whileInView={reduceMotion ? undefined : 'show'} exit={reduceMotion ? { opacity: 0, transition: { duration: 0.15 } } : 'exit'} viewport={{ once: false, amount: 0.15 }} className={`project-card glass glow ${featured ? 'featured-card' : ''} ${dimmed ? 'project-dimmed' : ''}`} {...pointer}
     onMouseEnter={handleEnter}
-    onMouseMove={(event) => { pointer.onPointerMove(event); if (reduceMotion) return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; event.currentTarget.style.setProperty('--px', `${x * 12}px`); event.currentTarget.style.setProperty('--py', `${y * 8}px`); }}
-    onMouseLeave={handleLeave}>
+    onMouseMove={(event) => { pointer.onPointerMove(event); if (reduceMotion) return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - 0.5; const y = (event.clientY - rect.top) / rect.height - 0.5; event.currentTarget.style.setProperty('--px', `${x * 12}px`); event.currentTarget.style.setProperty('--py', `${y * 8}px`); const visual = event.currentTarget.querySelector<HTMLElement>('.project-visual'); if (visual) { const visualRect = visual.getBoundingClientRect(); visual.style.setProperty('--spot-x', `${event.clientX - visualRect.left}px`); visual.style.setProperty('--spot-y', `${event.clientY - visualRect.top}px`); } }}
+    onMouseLeave={(event) => { handleLeave(event); const visual = event.currentTarget.querySelector<HTMLElement>('.project-visual'); visual?.style.removeProperty('--spot-x'); visual?.style.removeProperty('--spot-y'); }}>
     <button className="card-open" onClick={() => onOpen(project)} aria-label={`Lihat detail ${name}`}><span className="project-visual" aria-hidden="true">{project.image ? <img src={project.image} alt="" loading="lazy" /> : <span className={`project-visual-art visual-${index % 3}`}><i>{String(index + 1).padStart(2, '0')}</i><b>{(project.language || 'WEB').slice(0, 3).toUpperCase()}</b><span /></span>}<span className="project-index">{String(index + 1).padStart(2, '0')}</span><span className="card-arrow"><ArrowUpRight size={18} /></span></span>
       {featured && <span className="featured-label"><Sparkles size={12} /> Pilihan</span>}
       <h3>{name}</h3>{description && <p>{description}</p>}
@@ -412,7 +413,8 @@ function ProjectModal({ project, close }: { project: Project; close: () => void 
 
 export default function Portfolio({ projects, profile, languages, isFallback }: Props) {
   const [introVisible, setIntroVisible] = useState(true);
-  const [musicPlaying, setMusicPlaying] = useState(false); const [musicBlocked, setMusicBlocked] = useState(false); const musicAudioRef = useRef<HTMLAudioElement>(null);
+  const [loaderPortal, setLoaderPortal] = useState<HTMLElement | null>(null);
+  const [musicPlaying, setMusicPlaying] = useState(false); const [musicBlocked, setMusicBlocked] = useState(false); const [spectrumTone, setSpectrumTone] = useState<'light' | 'dark'>('light'); const musicAudioRef = useRef<HTMLAudioElement>(null); const audioContextRef = useRef<AudioContext | null>(null); const bassFilterRef = useRef<BiquadFilterNode | null>(null);
   const [active, setActive] = useState('Beranda'); const [filter, setFilter] = useState('Semua'); const [search, setSearch] = useState(''); const [selected, setSelected] = useState<Project | null>(null);
   const [copied, setCopied] = useState(false); const [role, setRole] = useState(0); const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false); const [activeTech, setActiveTech] = useState<string | null>(null); const [techCategory, setTechCategory] = useState<string>('Semua'); const [activeProcess, setActiveProcess] = useState(0); const [processDirection, setProcessDirection] = useState(1); const [aboutSlide, setAboutSlide] = useState(0); const [educationPoint, setEducationPoint] = useState(0); const [showTop, setShowTop] = useState(false); const [wibTime, setWibTime] = useState(''); const [cvOpen, setCvOpen] = useState(false); const [msgName, setMsgName] = useState(''); const [msgText, setMsgText] = useState(''); const timelineRef = useRef<HTMLDivElement>(null); const projectRailRef = useRef<HTMLDivElement>(null); const projectSectionRef = useRef<HTMLElement>(null); const processSectionRef = useRef<HTMLElement>(null); const contactSectionRef = useRef<HTMLElement>(null); const projectSectionInView = useInView(projectSectionRef, { amount: 0.12 }); const processSectionInView = useInView(processSectionRef, { amount: 0.12 }); const contactSectionInView = useInView(contactSectionRef, { amount: 0.12 }); const projectDrag = useRef({ startX: 0, scrollLeft: 0, moved: false, suppressClick: false }); const aboutTouchStart = useRef<number | null>(null); const processTouchStart = useRef<number | null>(null);
@@ -450,25 +452,68 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     const offsetY = (event.clientY - bounds.top) / bounds.height - 0.5;
     event.currentTarget.style.setProperty('--hero-parallax-x', `${offsetX * 14}px`);
     event.currentTarget.style.setProperty('--hero-parallax-y', `${offsetY * 10}px`);
+    event.currentTarget.style.setProperty('--spot-x', `${((offsetX + 0.5) * 100).toFixed(1)}%`);
+    event.currentTarget.style.setProperty('--spot-y', `${((offsetY + 0.5) * 100).toFixed(1)}%`);
   };
   const resetHeroPointer = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.style.setProperty('--hero-parallax-x', '0px');
     event.currentTarget.style.setProperty('--hero-parallax-y', '0px');
+    event.currentTarget.style.setProperty('--spot-x', '50%');
+    event.currentTarget.style.setProperty('--spot-y', '50%');
+  };
+  const enableBassBoost = async (audio: HTMLAudioElement) => {
+    if (typeof window === 'undefined' || !window.AudioContext) return;
+    let context = audioContextRef.current;
+    if (!context) {
+      context = new AudioContext();
+      const source = context.createMediaElementSource(audio);
+      const bass = context.createBiquadFilter();
+      bass.type = 'lowshelf';
+      bass.frequency.value = 110;
+      bass.gain.value = 6;
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = -9;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 3;
+      compressor.attack.value = 0.004;
+      compressor.release.value = 0.24;
+      source.connect(bass);
+      bass.connect(compressor);
+      compressor.connect(context.destination);
+      audioContextRef.current = context;
+      bassFilterRef.current = bass;
+    }
+    if (context.state === 'suspended') await context.resume();
   };
   const reduceMotion = useReducedMotion();
+  const { scrollYProgress: pageScrollProgress } = useScroll();
+  const smoothPageScrollProgress = useSpring(pageScrollProgress, { stiffness: 85, damping: 24, restDelta: 0.001 });
+  useEffect(() => { setLoaderPortal(document.body); }, []);
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.portfolio-shell section[id], .portfolio-shell footer.site-footer'));
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!current) return;
+      const section = current.target as HTMLElement;
+      setSpectrumTone(section.id === 'tentang' || section.id === 'proses' || section.tagName === 'FOOTER' ? 'dark' : 'light');
+    }, { rootMargin: '-44% 0px -44% 0px', threshold: [0, 0.5, 1] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const audio = musicAudioRef.current;
     if (!audio) return;
     let fadeTimer: number | undefined;
     const startWithFade = () => {
-      audio.volume = 0.02;
+      audio.volume = 0.08;
       audio.play().then(() => {
         setMusicPlaying(true);
         setMusicBlocked(false);
         const startedAt = performance.now();
         fadeTimer = window.setInterval(() => {
           const progress = Math.min((performance.now() - startedAt) / 3200, 1);
-          audio.volume = 0.02 + progress * 0.12;
+          audio.volume = 0.12 + progress * 0.78;
           if (progress >= 1 && fadeTimer !== undefined) window.clearInterval(fadeTimer);
         }, 80);
       }).catch(() => setMusicBlocked(true));
@@ -477,20 +522,36 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     return () => { if (fadeTimer !== undefined) window.clearInterval(fadeTimer); audio.pause(); };
   }, []);
   useEffect(() => {
+    const audio = musicAudioRef.current;
+    if (!audio) return;
+    const enableOnFirstGesture = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.music-toggle')) return;
+      void enableBassBoost(audio).catch(() => undefined);
+      window.removeEventListener('pointerdown', enableOnFirstGesture);
+      window.removeEventListener('keydown', enableOnFirstGesture);
+    };
+    window.addEventListener('pointerdown', enableOnFirstGesture);
+    window.addEventListener('keydown', enableOnFirstGesture);
+    return () => {
+      window.removeEventListener('pointerdown', enableOnFirstGesture);
+      window.removeEventListener('keydown', enableOnFirstGesture);
+    };
+  }, []);
+  useEffect(() => {
     if (!musicBlocked) return;
     const audio = musicAudioRef.current;
     if (!audio) return;
     let fadeTimer: number | undefined;
     const resumeAfterGesture = (event: Event) => {
       if (event.target instanceof Element && event.target.closest('.music-toggle')) return;
-      audio.volume = 0.02;
+      audio.volume = 0.08;
       audio.play().then(() => {
         setMusicPlaying(true);
         setMusicBlocked(false);
         const startedAt = performance.now();
         fadeTimer = window.setInterval(() => {
           const progress = Math.min((performance.now() - startedAt) / 3200, 1);
-          audio.volume = 0.02 + progress * 0.12;
+          audio.volume = 0.12 + progress * 0.78;
           if (progress >= 1 && fadeTimer !== undefined) window.clearInterval(fadeTimer);
         }, 80);
       }).catch(() => setMusicBlocked(true));
@@ -506,7 +567,9 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
   const toggleMusic = async () => {
     const audio = musicAudioRef.current;
     if (!audio) return;
+    try { await enableBassBoost(audio); } catch { /* Continue playback without enhanced bass if Web Audio is unavailable. */ }
     if (audio.paused) {
+      audio.volume = 0.9;
       try { await audio.play(); setMusicPlaying(true); setMusicBlocked(false); }
       catch { setMusicBlocked(true); }
     } else { audio.pause(); setMusicPlaying(false); }
@@ -516,7 +579,7 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
     const timer = window.setTimeout(() => {
       setIntroVisible(false);
       document.documentElement.style.overflow = '';
-    }, reduceMotion ? 300 : 1550);
+    }, reduceMotion ? 900 : 2800);
     return () => {
       window.clearTimeout(timer);
       document.documentElement.style.overflow = '';
@@ -582,9 +645,12 @@ export default function Portfolio({ projects, profile, languages, isFallback }: 
   async function copyEmail() { if (!site.email) return; try { await navigator.clipboard.writeText(site.email); setCopied(true); window.setTimeout(() => setCopied(false), 2200); } catch { window.location.href = `mailto:${site.email}`; } }
   return <main data-theme="gelap" className="portfolio-shell">
     <audio ref={musicAudioRef} src="/music/Ariana%20Grande%20-%20bye%20x%20Into%20You%20%5BAltare%20Remix%5D%20Extended%20Remix%20(1).mp3" loop preload="none" aria-label="Musik latar Ariana Grande — bye x Into You, Altare Remix" />
-    <AnimatePresence>{introVisible && <motion.div className="portfolio-intro-loader" role="status" aria-label="Memuat portofolio Faza Ilmal Mughni" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0.15 : 0.55, ease: [0.76, 0, 0.24, 1] }}><div className="intro-loader-content"><span className="intro-loader-mark">FM</span><p>FAZA ILMAL MUGHNI</p><span className="intro-loader-caption">PORTFOLIO <i>·</i> 2026</span><span className="intro-loader-track"><i /></span></div></motion.div>}</AnimatePresence>
+    {loaderPortal && createPortal(<>
+      <motion.div className="scroll-progress" aria-hidden="true" style={{ scaleX: smoothPageScrollProgress, backgroundColor: spectrumTone === 'dark' ? '#fff' : '#111' }} />
+      <AnimatePresence>{introVisible && <motion.div className="portfolio-intro-loader" role="status" aria-label="Memuat portofolio Faza Ilmal Mughni" initial={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.025, filter: 'blur(8px)' }} transition={{ duration: reduceMotion ? 0.2 : 1.05, ease: [0.76, 0, 0.24, 1] }}><div className="intro-loader-content"><div className="intro-loader-lockup"><span className="intro-loader-mark">FM</span><span className="intro-loader-identity"><b>FAZA IM</b><small>PORTFOLIO</small></span></div><div className="intro-loader-progress"><span className="intro-loader-track"><i /></span><span className="intro-loader-progress-label">LOADING</span></div></div></motion.div>}</AnimatePresence>
+    </>, loaderPortal)}
     <div className="ambient"><span /><span /><span /><span /></div><div className="bg-grid-pattern" aria-hidden="true" /><div className="bg-ornaments" aria-hidden="true"><span className="ornament-ring ring-1" /><span className="ornament-ring ring-2" /><span className="ornament-cross cross-1">+</span><span className="ornament-cross cross-2">✦</span></div><div className="noise" />
-    <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}><span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><button type="button" className="icon-button music-toggle" onClick={toggleMusic} aria-label={musicPlaying ? 'Matikan musik latar' : musicBlocked ? 'Putar musik latar, autoplay diblokir' : 'Putar musik latar'} aria-pressed={musicPlaying} title="Ariana Grande — bye x Into You (Altare Remix)">{musicPlaying ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><a className="button button-primary header-cta" href="#kontak">HIRE ME <ArrowUpRight size={14} /></a><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div><div className={`music-spectrum ${musicPlaying ? 'is-playing' : ''}`} aria-hidden="true">{Array.from({ length: 17 }, (_, index) => <i key={index} style={{ animationDelay: `${index * 45}ms` }} />)}</div></header>
+    <header className="site-header"><a href="#beranda" className="brand"><span className="brand-mark" aria-label="Faza Mughni">FM</span><span>Faza<span className="brand-last"> Mughni</span></span></a><nav className={`nav-pill ${menuOpen ? 'nav-open' : ''}`} aria-label="Navigasi utama">{links.map((label) => <a href={`#${label === 'Beranda' ? 'beranda' : label.toLowerCase()}`} key={label} onClick={() => setMenuOpen(false)} className={active === label ? 'active' : ''}><span className="nav-label">{label}</span></a>)}</nav><div className="header-actions"><button className="icon-button search-toggle" onClick={() => setPaletteOpen(true)} aria-label="Buka pencarian cepat"><Search size={16} /></button><button type="button" className="icon-button music-toggle" onClick={toggleMusic} aria-label={musicPlaying ? 'Matikan musik latar' : musicBlocked ? 'Putar musik latar, autoplay diblokir' : 'Putar musik latar'} aria-pressed={musicPlaying} title="Ariana Grande — bye x Into You (Altare Remix)">{musicPlaying ? <Volume2 size={16} /> : <VolumeX size={16} />}</button><MagneticLink className="button button-primary header-cta" href="#kontak" reduced={Boolean(reduceMotion)}>HIRE ME <ArrowUpRight size={14} /></MagneticLink><button className="icon-button menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka navigasi">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div><div data-tone={spectrumTone} className={`music-spectrum ${musicPlaying ? 'is-playing' : ''}`} aria-hidden="true">{Array.from({ length: 35 }, (_, index) => <i key={index} style={{ animationDelay: `${index * 35}ms` }} />)}</div></header>
 
     <section className="hero section-wrap" id="beranda"><motion.div className="hero-copy" initial={reduceMotion ? false : 'hidden'} animate="show" variants={{ show: { transition: { staggerChildren: reduceMotion ? 0 : 0.12 } } }}><motion.div variants={reveal} className="status-pill"><span className="status-dot" /><ShimmerBadge>TERBUKA UNTUK KOLABORASI</ShimmerBadge></motion.div><motion.p variants={reveal} className="hero-kicker hover-word">Halo, saya</motion.p><motion.h1 variants={reveal} className="hover-word">Faza Ilmal<br /><span className="gradient-text">Mughni<span className="hero-period">.</span></span></motion.h1><motion.div variants={reveal} className="role-line"><span className="role-prefix">Saya seorang</span><AnimatePresence mode="wait"><motion.span key={role} className="role-value" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{roles[role]}</motion.span></AnimatePresence></motion.div><motion.p variants={reveal} className="hero-description">Merancang pengalaman web yang bermakna, mengeksplorasi AI, dan menghubungkan ide digital dengan dunia nyata.</motion.p><motion.div variants={reveal} className="hero-actions"><MagneticLink href="#proyek" className="button button-primary" reduced={Boolean(reduceMotion)}>Jelajahi proyek <ArrowDownRight size={17} /></MagneticLink><MagneticLink href="#kontak" className="button button-glass" reduced={Boolean(reduceMotion)}>Mari terhubung <ArrowUpRight size={16} /></MagneticLink>{site.cvUrl ? <a href={site.cvUrl} target="_blank" rel="noreferrer" className="button button-glass"><FileText size={15} /> Unduh CV</a> : <button type="button" className="button button-glass" onClick={() => setCvOpen(true)}><FileText size={15} /> Ringkasan CV</button>}</motion.div><motion.div variants={reveal} className="social-links"><a className="hover-underline" href={`https://github.com/${site.githubUsername}`} target="_blank" rel="noreferrer"><Github size={16} /> GitHub <ArrowUpRight size={12} /></a>{site.instagram && <a className="hover-underline" href={site.instagram} target="_blank" rel="noreferrer"><Instagram size={16} /> Instagram <ArrowUpRight size={12} /></a>}{site.tiktok && <a className="hover-underline" href={site.tiktok} target="_blank" rel="noreferrer"><TikTokIcon size={16} /> TikTok <ArrowUpRight size={12} /></a>}{site.email && <a className="hover-underline" href={`mailto:${site.email}`}><Mail size={16} /> Email <ArrowUpRight size={12} /></a>}{site.linkedin && <a className="hover-underline" href={site.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn <ArrowUpRight size={12} /></a>}</motion.div><motion.div variants={reveal} className="hero-highlights"><div><span>FOKUS</span><b>Full Stack · AI · IoT</b></div><div><span>BASIS</span><b>Ponorogo, Indonesia</b></div><div><span>PROYEK</span><b>{projects.length}+ Repository</b></div></motion.div></motion.div>
 		<motion.div className="hero-art" onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer} initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduceMotion ? 0 : 0.3, duration: reduceMotion ? 0 : 0.8 }}><div className="orbit orbit-one" /><div className="orbit orbit-two" /><Glass className="hero-orb"><div className="orb-top"><span className="orb-spark"><Sparkles size={15} /></span><span>RUANG EKSPLORASI</span></div><div className="orb-glyph profile-photo-wrap"><Image src="/profile-removebg-preview.png" alt="Foto profil Faza Ilmal Mughni tanpa background" width={768} height={1024} priority className="profile-photo" /></div><div className="orb-bottom"><div><span>BERBASIS</span><b>Rasa ingin tahu</b></div><ArrowDownRight size={18} /></div></Glass><CodeCard reduced={Boolean(reduceMotion)} /><Glass className="float-note note-ai"><span className="ai-dot" /><span>AI + IoT</span></Glass><div className="art-caption">PONOROGO, ID <span>·</span> {wibTime ? `${wibTime} WIB` : new Date().getFullYear()}</div></motion.div>
